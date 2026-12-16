@@ -14,6 +14,9 @@ const curveLevel = (id: number): CurveLevel => {
  * that level (heights always; slopes and the corner switch only if shown).
  */
 const wins: Record<number, (c: Curve) => Curve> = {
+  1: (c) => setHeight(c, 6, 3),
+  4: (c) => setHeight(c, 3, -2),
+  5: (c) => setSlope(setSlope(setMode(c, 3, "corner"), 3, "left", 1), 3, "right", -1),
   2: (c) => setHeight(c, 2, -1),
   3: (c) => setSlope(setMode(c, 3, "corner"), 3, "left", -1),
 };

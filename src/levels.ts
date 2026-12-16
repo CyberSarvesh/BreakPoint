@@ -7,6 +7,14 @@ import {
   level2Start,
   level3Start,
 } from "./engine/curve";
+import {
+  checkLevel1,
+  checkLevel4,
+  checkLevel5,
+  level1Start,
+  level4Start,
+  level5Start,
+} from "./engine/curveLevels";
 
 export const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
 
@@ -29,7 +37,20 @@ export type CurveLevel = Base & {
 
 export type Level = CurveLevel;
 
+/** The level a new player opens first. */
+export const FIRST_LEVEL = 2;
+
 export const LEVELS: Level[] = [
+  {
+    id: 1,
+    name: "Local max",
+    kind: "curve",
+    claim: `If ${math("f")} has a strict local max at ${math("c")}, then ${math("f(c)")} is the highest value of ${math("f")}.`,
+    hint: "This claim is false. Put a point higher than c.",
+    start: level1Start,
+    check: checkLevel1,
+    slopes: false,
+  },
   {
     id: 2,
     name: "Zero slope",
@@ -50,6 +71,27 @@ export const LEVELS: Level[] = [
     check: checkLevel3,
     slopes: true,
   },
+  {
+    id: 4,
+    name: "Zero area",
+    kind: "curve",
+    claim: `If ${math(String.raw`\int_{-3}^{3} f(x)\,dx = 0`)}, then ${math("f(x)=0")} for every ${math("x")}.`,
+    hint: "This claim is false. Make the area exactly 0, but not flat.",
+    start: level4Start,
+    check: checkLevel4,
+    slopes: false,
+  },
+  {
+    id: 5,
+    name: "Flat spot",
+    kind: "curve",
+    claim: `If ${math("f")} is continuous and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
+    hint: "This claim is false. Join the ends with no flat spot.",
+    start: level5Start,
+    check: checkLevel5,
+    slopes: true,
+  },
 ];
 
-export const levelById = (id: number): Level => LEVELS.find((l) => l.id === id) ?? LEVELS[0];
+export const levelById = (id: number): Level =>
+  LEVELS.find((l) => l.id === id) ?? LEVELS.find((l) => l.id === FIRST_LEVEL)!;

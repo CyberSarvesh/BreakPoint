@@ -2,7 +2,7 @@ import "katex/dist/katex.min.css";
 import { useState } from "react";
 import { CurveEditor } from "./CurveEditor";
 import { LevelShell } from "./LevelShell";
-import { type CurveLevel, type Level, levelById } from "./levels";
+import { type CurveLevel, FIRST_LEVEL, type Level, levelById } from "./levels";
 
 function CurveScreen({ level }: { level: CurveLevel }) {
   const [curve, setCurve] = useState(level.start);
@@ -20,9 +20,9 @@ function Screen({ level }: { level: Level }) {
 /** Open on level 2 (the hook), or on the level named in the URL, e.g. #3. */
 function idFromHash(): number {
   try {
-    return Number(window.location.hash.slice(1)) || 2;
+    return Number(window.location.hash.slice(1)) || FIRST_LEVEL;
   } catch {
-    return 2;
+    return FIRST_LEVEL;
   }
 }
 
