@@ -70,6 +70,13 @@ button.primary { margin-top: 12px; background: var(--accent); border-color: var(
 .axis { stroke: #3a4270; stroke-width: 1; }
 .cline { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
 .clabel { fill: var(--accent); font-size: 12px; }
+.overlay { pointer-events: none; }
+.tint-pos { fill: rgba(94, 234, 212, 0.14); }
+.tint-neg { fill: rgba(255, 107, 129, 0.16); }
+.mark-pos { fill: var(--good); font-size: 13px; font-weight: 700; }
+.mark-neg { fill: var(--bad); font-size: 13px; font-weight: 700; }
+.ibox { fill: #151a33; stroke: #3a4270; }
+.ivalue { fill: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .curve { fill: none; stroke: var(--good); stroke-width: 3; stroke-linecap: round; }
 .knot { cursor: grab; outline: none; }
 .knot:active { cursor: grabbing; }

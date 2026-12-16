@@ -12,6 +12,7 @@ import {
   type SeriesLevel,
   levelById,
 } from "./levels";
+import { overlays } from "./overlays";
 import { SeriesEditor } from "./SeriesEditor";
 import { loadDone, markDone, saveDone } from "./progress";
 
@@ -31,7 +32,13 @@ function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
       onReset={() => setCurve(level.start())}
       {...nav}
     >
-      <CurveEditor curve={curve} onChange={setCurve} slopes={level.slopes} />
+      <CurveEditor
+        curve={curve}
+        onChange={setCurve}
+        slopes={level.slopes}
+        under={overlays[level.id]?.under}
+        over={overlays[level.id]?.over}
+      />
     </LevelShell>
   );
 }

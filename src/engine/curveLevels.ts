@@ -68,6 +68,9 @@ export function areaTimes12(curve: Curve): number {
   return sum;
 }
 
+/** The integral of f over the whole interval. */
+export const integral = (curve: Curve): number => areaTimes12(curve) / 12;
+
 /** Is f exactly 0 everywhere? Ignores the two slopes that no piece uses. */
 export function isZeroEverywhere(curve: Curve): boolean {
   const last = curve.knots.length - 1;

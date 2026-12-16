@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { type Curve, cIndex, evalF } from "./engine/curve";
 import { clampSlope, clampY, slopeFromPointer, yFromPointer } from "./engine/drag";
 import { setHeight, setMode, setSlope } from "./engine/edit";
@@ -30,6 +30,19 @@ function curvePath(curve: Curve): string {
   return "M" + pts.join("L");
 }
 
+/** What a level's extra drawing needs to place things on the plot. */
+export type Geo = {
+  curve: Curve;
+  /** Plot x of a curve x, and plot y of a curve y. */
+  x: (x: number) => number;
+  y: (y: number) => number;
+  width: number;
+  height: number;
+  zeroY: number;
+  /** The curve's path, for reuse. */
+  path: (c: Curve) => string;
+};
+
 type Drag = { kind: "knot"; i: number } | { kind: "handle"; i: number; side: "left" | "right" };
 
 const arrow = (key: string) =>
@@ -43,8 +56,20 @@ export function CurveEditor(props: {
   curve: Curve;
   onChange: (c: Curve) => void;
   slopes?: boolean;
+  /** Extra drawing under the curve (shading) and over it (marks). */
+  under?: (g: Geo) => ReactNode;
+  over?: (g: Geo) => ReactNode;
 }) {
-  const { curve, onChange, slopes = false } = props;
+  const { curve, onChange, slopes = false, under, over } = props;
+  const geo: Geo = {
+    curve,
+    x: (x) => svgX(x),
+    y: (y) => svgY(y),
+    width: W,
+    height: H,
+    zeroY: ZERO_Y,
+    path: curvePath,
+  };
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const [selected, setSelected] = useState(() => cIndex(curve));
@@ -109,7 +134,9 @@ export function CurveEditor(props: {
         <text className="clabel" x={svgX(0) + 6} y={20}>
           c = 0
         </text>
+        {under?.(geo)}
         <path className="curve" d={curvePath(curve)} />
+        {over?.(geo)}
         {curve.knots.map((k, i) => {
           const x = curve.x0 + i;
           return (
