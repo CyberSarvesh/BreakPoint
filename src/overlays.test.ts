@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CurveEditor } from "./CurveEditor";
 import { level1Start, level4Start, level5Start } from "./engine/curveLevels";
-import { level3Start } from "./engine/curve";
+import { level2Start, level3Start } from "./engine/curve";
 import { setHeight, setMode, setSlope } from "./engine/edit";
-import { integralText, overlays } from "./overlays";
+import { integralText, overlays, sideWords } from "./overlays";
 
 const draw = (curve = level4Start()) =>
   renderToStaticMarkup(
@@ -113,5 +113,32 @@ describe("level 3 tangents", () => {
     expect(html).toContain('x1="180" y1="130" x2="250" y2="74"');
     expect(html).toContain("left slope \u22121");
     expect(html).toContain("right slope 1");
+  });
+});
+
+const drawTwo = (curve = level2Start()) =>
+  renderToStaticMarkup(
+    createElement(CurveEditor, { curve, onChange: () => {}, over: overlays[2].over }),
+  );
+
+describe("level 2 beside c", () => {
+  it("has words and a symbol for each answer", () => {
+    expect(sideWords(1)).toBe("\u25B2 above");
+    expect(sideWords(-1)).toBe("\u25BC below");
+    expect(sideWords(0)).toBe("= equal");
+  });
+  it("says above on both sides of the valley at the start", () => {
+    const html = drawTwo();
+    expect(html).toContain("left \u25B2 above");
+    expect(html).toContain("right \u25B2 above");
+  });
+  it("says below on the left once the dot left of c goes under", () => {
+    const html = drawTwo(setHeight(level2Start(), 2, -1));
+    expect(html).toContain("left \u25BC below");
+    expect(html).toContain("right \u25B2 above");
+  });
+  it("says equal beside a flat stretch", () => {
+    const html = drawTwo(setHeight(level2Start(), 2, 0));
+    expect(html).toContain("left = equal");
   });
 });

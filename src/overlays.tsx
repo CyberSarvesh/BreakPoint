@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Geo } from "./CurveEditor";
-import { evalF, tangentsAtC } from "./engine/curve";
+import { type Side, besideC, evalF, tangentsAtC } from "./engine/curve";
 import { highestPoint, integral, slopeZeros } from "./engine/curveLevels";
 
 /** Extra drawing for a curve level. Drawn with pointer events off. */
@@ -110,6 +110,31 @@ function HighestMark(g: Geo) {
   );
 }
 
+/** Words for how f compares with f(c) just beside c. Symbols too, so it is not colour alone. */
+export function sideWords(s: Side): string {
+  return s === 1 ? "\u25B2 above" : s === -1 ? "\u25BC below" : "= equal";
+}
+
+/**
+ * Level 2: is f above or below f(c) just left and just right of c? The claim
+ * breaks when one side is below and the other above.
+ */
+function BesideMarks(g: Geo) {
+  const { left, right } = besideC(g.curve);
+  return (
+    <g className="overlay" aria-hidden="true">
+      <rect x={8} y={g.height - 30} width={110} height={24} rx={8} className="ibox" />
+      <text x={16} y={g.height - 13} className="ivalue">
+        {`left ${sideWords(left)}`}
+      </text>
+      <rect x={g.width - 118} y={g.height - 30} width={110} height={24} rx={8} className="ibox" />
+      <text x={g.width - 110} y={g.height - 13} className="ivalue">
+        {`right ${sideWords(right)}`}
+      </text>
+    </g>
+  );
+}
+
 const TANGENT_LEN = 1.4; // curve units each side of c
 
 const slopeWords = (side: string, m: number) => `${side} slope ${m < 0 ? MINUS : ""}${Math.abs(m)}`;
@@ -142,6 +167,7 @@ function TangentLines(g: Geo) {
 }
 
 export const overlays: Record<number, Overlay> = {
+  2: { over: BesideMarks },
   3: { over: TangentLines },
   1: { over: HighestMark },
   4: { under: AreaShading },
