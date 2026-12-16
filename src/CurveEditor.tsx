@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 import { type Curve, cIndex, evalF } from "./engine/curve";
-import { clampSlope, clampY, slopeFromPointer, yFromPointer } from "./engine/drag";
+import { clampSlope, clampY, nearestHit, slopeFromPointer, yFromPointer } from "./engine/drag";
 import { sameCurve, setHeight, setMode, setSlope } from "./engine/edit";
 import { LIMITS } from "./engine/limits";
 
@@ -54,6 +54,17 @@ function Nudge({ cx, cy }: { cx: number; cy: number }) {
   );
 }
 
+/** Where a slope handle is drawn and grabbed. Kept inside the plot so a steep slope can still be reached. */
+function handlePoint(curve: Curve, i: number, side: "left" | "right") {
+  const k = curve.knots[i];
+  const m = side === "left" ? k.leftSlope : k.rightSlope;
+  const rawY = svgY(k.y) - m * (HANDLE_DX / X_STEP) * UNIT;
+  return {
+    x: svgX(curve.x0 + i) + (side === "right" ? HANDLE_DX : -HANDLE_DX),
+    y: Math.min(H - 8, Math.max(8, rawY)),
+  };
+}
+
 type Drag = { kind: "knot"; i: number } | { kind: "handle"; i: number; side: "left" | "right" };
 
 const arrow = (key: string) =>
@@ -71,11 +82,13 @@ export function CurveEditor(props: {
   nudge?: number;
   /** The starting curve: drawn faintly once the player has changed the curve. */
   ghost?: Curve;
+  /** Show the dashed line and label for c, and colour its dot. On by default. */
+  marker?: boolean;
   /** Extra drawing under the curve (shading) and over it (marks). */
   under?: (g: Geo) => ReactNode;
   over?: (g: Geo) => ReactNode;
 }) {
-  const { curve, slopes = false, nudge, ghost, under, over } = props;
+  const { curve, slopes = false, marker = true, nudge, ghost, under, over } = props;
   const [touched, setTouched] = useState(false);
   const onChange = (c: Curve) => {
     setTouched(true);
@@ -95,15 +108,19 @@ export function CurveEditor(props: {
   const [selected, setSelected] = useState(() => cIndex(curve));
   const last = curve.knots.length - 1;
 
-  const pointerSvgY = (e: React.PointerEvent) => {
+  /** Where the pointer is, in plot units. */
+  const pointerSvg = (e: React.PointerEvent) => {
     const rect = svgRef.current!.getBoundingClientRect();
-    return ((e.clientY - rect.top) * H) / rect.height;
+    return {
+      x: ((e.clientX - rect.left) * W) / rect.width,
+      y: ((e.clientY - rect.top) * H) / rect.height,
+    };
   };
 
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d || !svgRef.current) return;
-    const py = pointerSvgY(e);
+    const py = pointerSvg(e).y;
     if (d.kind === "knot") {
       onChange(setHeight(curve, d.i, yFromPointer(py, ZERO_Y, UNIT)));
     } else {
@@ -113,10 +130,33 @@ export function CurveEditor(props: {
     }
   };
 
-  const start = (e: React.PointerEvent<SVGGElement>, d: Drag) => {
+  /** Every thing that can be grabbed, with where it is and how big its target is. */
+  const targets = () => {
+    const found: { drag: Drag; x: number; y: number; r: number }[] = curve.knots.map((k, i) => ({
+      drag: { kind: "knot", i },
+      x: svgX(curve.x0 + i),
+      y: svgY(k.y),
+      r: KNOT_HIT,
+    }));
+    if (slopes) {
+      for (const side of ["left", "right"] as const) {
+        if ((side === "left" && selected === 0) || (side === "right" && selected === last)) continue;
+        const h = handlePoint(curve, selected, side);
+        found.push({ drag: { kind: "handle", i: selected, side }, x: h.x, y: h.y, r: HANDLE_HIT });
+      }
+    }
+    return found;
+  };
+
+  // One handler for the whole plot, so the nearest centre wins: a handle never
+  // steals a press that is nearer to a neighbouring dot, and the other way round.
+  const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    const p = pointerSvg(e);
+    const hit = nearestHit(targets(), p.x, p.y);
+    if (!hit) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = d;
-    if (d.kind === "knot") setSelected(d.i);
+    drag.current = hit.drag;
+    if (hit.drag.kind === "knot") setSelected(hit.drag.i);
     onMove(e);
   };
   const stop = () => (drag.current = null);
@@ -148,12 +188,20 @@ export function CurveEditor(props: {
         className="plot"
         role="group"
         aria-label="Curve with seven draggable points"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={stop}
+        onPointerCancel={stop}
       >
         <line className="axis" x1={0} x2={W} y1={ZERO_Y} y2={ZERO_Y} />
-        <line className="cline" x1={svgX(0)} x2={svgX(0)} y1={8} y2={H - 8} />
-        <text className="clabel" x={svgX(0) + 6} y={H - 14}>
-          c = 0
-        </text>
+        {marker && (
+          <>
+            <line className="cline" x1={svgX(0)} x2={svgX(0)} y1={8} y2={H - 8} />
+            <text className="clabel" x={svgX(0) + 6} y={H - 14}>
+              c = 0
+            </text>
+          </>
+        )}
         {ghost && !sameCurve(ghost, curve) && <path className="ghost" d={curvePath(ghost)} />}
         {under?.(geo)}
         <path className="curve" d={curvePath(curve)} />
@@ -164,7 +212,7 @@ export function CurveEditor(props: {
           return (
             <g
               key={i}
-              className={`knot${x === 0 ? " at-c" : ""}${slopes && i === selected ? " selected" : ""}`}
+              className={`knot${marker && x === 0 ? " at-c" : ""}${slopes && i === selected ? " selected" : ""}`}
               tabIndex={0}
               role="slider"
               aria-label={`Point at x = ${x}`}
@@ -172,12 +220,9 @@ export function CurveEditor(props: {
               aria-valuemin={-LIMITS.y}
               aria-valuemax={LIMITS.y}
               aria-valuenow={k.y}
-              onFocus={() => setSelected(i)}
+              onFocus={() => drag.current || setSelected(i)}
               onKeyDown={(e) => onKnotKey(e, i)}
-              onPointerDown={(e) => start(e, { kind: "knot", i })}
-              onPointerMove={onMove}
-              onPointerUp={stop}
-              onPointerCancel={stop}
+
             >
               <circle className="hit" cx={svgX(x)} cy={svgY(k.y)} r={KNOT_HIT} />
               <circle className="dot" cx={svgX(x)} cy={svgY(k.y)} r={9} />
@@ -190,10 +235,7 @@ export function CurveEditor(props: {
               return null;
             }
             const m = side === "left" ? sel.leftSlope : sel.rightSlope;
-            const hx = svgX(curve.x0 + selected) + (side === "right" ? HANDLE_DX : -HANDLE_DX);
-            // Kept inside the plot so a steep slope can still be grabbed.
-            const rawY = svgY(sel.y) - m * (HANDLE_DX / X_STEP) * UNIT;
-            const hy = Math.min(H - 8, Math.max(8, rawY));
+            const { x: hx, y: hy } = handlePoint(curve, selected, side);
             return (
               <g
                 key={side}
@@ -206,10 +248,7 @@ export function CurveEditor(props: {
                 aria-valuemax={LIMITS.slope}
                 aria-valuenow={m}
                 onKeyDown={(e) => onHandleKey(e, selected, side)}
-                onPointerDown={(e) => start(e, { kind: "handle", i: selected, side })}
-                onPointerMove={onMove}
-                onPointerUp={stop}
-                onPointerCancel={stop}
+
               >
                 <line
                   className="stem"

@@ -38,6 +38,7 @@ function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
         onChange={setCurve}
         slopes={level.slopes}
         nudge={level.nudge}
+        marker={level.showC !== false}
         ghost={initial}
         under={overlays[level.id]?.under}
         over={overlays[level.id]?.over}

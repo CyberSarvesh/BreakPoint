@@ -11,6 +11,28 @@ export function clampSlope(m: number): number {
 }
 
 /**
+ * Which target a press at (x, y) grabs: the one whose centre is nearest, among
+ * those whose circle holds the point. A big target never steals a press that
+ * is nearer to a small one. The first of equally near targets wins.
+ */
+export function nearestHit<T extends { x: number; y: number; r: number }>(
+  targets: readonly T[],
+  x: number,
+  y: number,
+): T | undefined {
+  let best: T | undefined;
+  let bestDistance = Infinity;
+  for (const t of targets) {
+    const d = Math.hypot(x - t.x, y - t.y);
+    if (d <= t.r && d < bestDistance) {
+      best = t;
+      bestDistance = d;
+    }
+  }
+  return best;
+}
+
+/**
  * Slope from a pointer beside a knot. `dyUp` is how far the pointer is above
  * the knot, `dx` how far right of it (negative for a left handle), both in
  * curve units.

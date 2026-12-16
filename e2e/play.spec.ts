@@ -194,6 +194,39 @@ test("every claim on the level list takes one line at 360 px", async ({ page }) 
   expect(heights.every((h) => h === 1)).toBe(true);
 });
 
+test("a slope handle does not steal a press that is nearer to the dot beside it", async ({ page }) => {
+  await page.goto("/#3");
+  const dot = page.getByRole("slider", { name: "Point at x = -1" });
+  await expect(dot).toHaveAttribute("aria-valuenow", "0.25");
+  await expect(page.getByRole("slider", { name: "Left slope at x = 0" })).toHaveAttribute("aria-valuenow", "0");
+
+  // The left handle of c sits at plot (150, 130); the dot at x = -1 is at (130, 120).
+  // Press on the right edge of that dot (139, 120): inside the handle's circle,
+  // but nearer to the dot's centre. Drag it up by 20 plot units.
+  await drag(page, [139, 120], [139, 100]);
+  await expect(dot).toHaveAttribute("aria-valuenow", "0.75");
+  // The dot was grabbed, so it is the selected point now, and no slope moved.
+  await expect(page.getByText("Point at x = -1")).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Left slope at x = -1" })).toHaveAttribute("aria-valuenow", "0");
+  await expect(page.getByRole("slider", { name: "Right slope at x = -1" })).toHaveAttribute("aria-valuenow", "0");
+});
+
+test("pressing a slope handle's own centre still moves the slope", async ({ page }) => {
+  await page.goto("/#3");
+  await page.getByRole("button", { name: "Corner" }).click();
+  await drag(page, [150, 130], [150, 155]); // down 25 plot units = left slope 1
+  await expect(page.getByRole("slider", { name: "Left slope at x = 0" })).toHaveAttribute("aria-valuenow", "1");
+  await expect(page.getByRole("slider", { name: "Point at x = -1" })).toHaveAttribute("aria-valuenow", "0.25");
+});
+
+test("levels 4 and 5 do not show c; the others do", async ({ page }) => {
+  for (const [id, shown] of [[1, 1], [2, 1], [3, 1], [4, 0], [5, 0]] as const) {
+    await page.goto(`/?m=${id}#${id}`);
+    await expect(page.locator(".cline"), `level ${id}`).toHaveCount(shown);
+    await expect(page.locator(".knot.at-c"), `level ${id}`).toHaveCount(shown);
+  }
+});
+
 test("level 2 works from the keyboard", async ({ page }) => {
   await page.goto("/#2");
   // The nudge shows until the first change, then goes.

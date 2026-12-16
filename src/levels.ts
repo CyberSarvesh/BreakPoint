@@ -53,6 +53,8 @@ export type CurveLevel = Base & {
   slopes: boolean;
   /** A knot to point at until the player first changes the curve. */
   nudge?: number;
+  /** Draw the dashed line and label for c. On unless set to false (c does not matter on levels 4 and 5). */
+  showC?: boolean;
 };
 
 export type MatrixLevel = Base & {
@@ -158,6 +160,7 @@ export const LEVELS: Level[] = [
     start: level4Start,
     check: checkLevel4,
     slopes: false,
+    showC: false,
     repair: {
       options: [
         `${math(String.raw`f \ge 0`)} on the interval`,
@@ -182,6 +185,7 @@ export const LEVELS: Level[] = [
     start: level5Start,
     check: checkLevel5,
     slopes: true,
+    showC: false,
     repair: {
       options: [
         `${f} is differentiable on ${math("(-3,3)")}`,
