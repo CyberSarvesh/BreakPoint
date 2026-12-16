@@ -75,6 +75,16 @@ h1 { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--dim); margin: 0 0 12
 .modes button { padding: 8px 16px; }
 button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a1400; }
 button:disabled { opacity: 0.4; cursor: default; }
+.repair { margin: 0 0 14px; padding: 14px; border-radius: 16px; background: var(--panel); border: 2px solid var(--accent); text-align: left; animation: rise 0.4s 0.7s both; user-select: text; -webkit-user-select: text; }
+.repair h2 { margin: 0 0 4px; font-size: 1.05rem; color: var(--accent); }
+.ask { margin: 0 0 10px; color: var(--dim); }
+.options { display: grid; gap: 8px; }
+.option { text-align: left; width: 100%; line-height: 1.4; }
+.option:disabled { text-decoration: line-through; }
+.try { margin: 10px 0 0; color: var(--bad); font-weight: 600; }
+.repaired { margin: 6px 0; font-size: 1.1rem; }
+.reason { margin: 0; color: var(--dim); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 .note { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
 .lights { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lights li {
@@ -102,4 +112,5 @@ button:hover { border-color: var(--accent); }
   .shard { animation: none; }
   .s0, .s1, .s2 { transform: none; opacity: 1; }
   .claim.broken { text-decoration: line-through; }
+  .repair { animation: none; }
 }

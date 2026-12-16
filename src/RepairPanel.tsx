@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from "react";
+import type { Repair } from "./levels";
+import { shuffled } from "./repair";
+
+/** "Repair the theorem": pick the missing condition from three options. */
+export function RepairPanel(props: { repair: Repair; onRepaired: () => void }) {
+  const { repair, onRepaired } = props;
+  // Option 0 is the right one; shuffle once so it moves around.
+  const [order] = useState(() => shuffled([0, 1, 2]));
+  const [wrong, setWrong] = useState<number[]>([]);
+  const [done, setDone] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: "nearest" });
+  }, []);
+
+  const pick = (i: number) => {
+    if (i === 0) {
+      setDone(true);
+      onRepaired();
+    } else {
+      setWrong((w) => (w.includes(i) ? w : [...w, i]));
+    }
+  };
+
+  if (done) {
+    return (
+      <section className="repair" ref={ref} aria-live="polite">
+        <h2>Repaired theorem</h2>
+        <p className="repaired" dangerouslySetInnerHTML={{ __html: repair.repaired }} />
+        <p className="reason">{repair.reason}</p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="repair" ref={ref}>
+      <h2>Repair the theorem</h2>
+      <p className="ask">Which fix makes it true?</p>
+      <div className="options">
+        {order.map((i) => (
+          <button
+            key={i}
+            type="button"
+            className="option"
+            disabled={wrong.includes(i)}
+            onClick={() => pick(i)}
+            dangerouslySetInnerHTML={{ __html: repair.options[i] }}
+          />
+        ))}
+      </div>
+      {wrong.length > 0 && (
+        <p className="try" role="status">
+          That does not fix it. Try another.
+        </p>
+      )}
+    </section>
+  );
+}

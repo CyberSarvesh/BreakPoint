@@ -27,6 +27,18 @@ describe("every level", () => {
   });
 });
 
+describe("repair step", () => {
+  for (const level of LEVELS) {
+    it(`level ${level.id}: three different options, a repaired theorem and a reason`, () => {
+      const { options, repaired, reason } = level.repair;
+      expect(new Set(options).size).toBe(3);
+      expect(options.every((o) => o.length > 0)).toBe(true);
+      expect(repaired.length).toBeGreaterThan(0);
+      expect(reason.endsWith(".")).toBe(true);
+    });
+  }
+});
+
 describe("curve levels", () => {
   for (const level of LEVELS) {
     if (level.kind !== "curve") continue;

@@ -17,6 +17,17 @@ import {
 } from "./engine/curveLevels";
 
 export const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
+const f = math("f");
+const c = math("c");
+
+/** The repair step. `options[0]` is the right fix; the screen shuffles them. */
+export type Repair = {
+  options: [string, string, string];
+  /** The repaired theorem, as HTML. */
+  repaired: string;
+  /** One sentence on why the fix works. */
+  reason: string;
+};
 
 type Base = {
   id: number;
@@ -25,6 +36,7 @@ type Base = {
   /** The false claim as HTML (text with KaTeX maths). */
   claim: string;
   hint: string;
+  repair: Repair;
 };
 
 export type CurveLevel = Base & {
@@ -45,31 +57,58 @@ export const LEVELS: Level[] = [
     id: 1,
     name: "Local max",
     kind: "curve",
-    claim: `If ${math("f")} has a strict local max at ${math("c")}, then ${math("f(c)")} is the highest value of ${math("f")}.`,
+    claim: `If ${f} has a strict local max at ${c}, then ${math("f(c)")} is the highest value of ${f}.`,
     hint: "This claim is false. Put a point higher than c.",
     start: level1Start,
     check: checkLevel1,
     slopes: false,
+    repair: {
+      options: [
+        `${f} is concave on the interval`,
+        `${f} is differentiable on the interval`,
+        `${f} is continuous on the interval`,
+      ],
+      repaired: `If ${f} is concave and has a strict local max at ${c}, then ${math("f(c)")} is the highest value of ${f}.`,
+      reason: "A concave curve cannot climb again after it turns down, so a local peak is the top.",
+    },
   },
   {
     id: 2,
     name: "Zero slope",
     kind: "curve",
-    claim: `If ${math("f'(c)=0")}, then ${math("c")} is a local max or min.`,
+    claim: `If ${math("f'(c)=0")}, then ${c} is a local max or min.`,
     hint: "This claim is false. Drag the dots to break it.",
     start: level2Start,
     check: checkLevel2,
     slopes: false,
+    repair: {
+      options: [
+        `${math("f'")} changes sign at ${c}`,
+        `${f} is differentiable on the whole interval`,
+        `${math("f'")} is continuous at ${c}`,
+      ],
+      repaired: `If ${math("f'(c)=0")} and ${math("f'")} changes sign at ${c}, then ${c} is a local max or min.`,
+      reason: "If the slope changes sign at c, the curve turns around there, so c is a peak or a valley.",
+    },
   },
   {
     id: 3,
     name: "Continuity",
     kind: "curve",
-    claim: `If ${math("f")} is continuous at ${math("c")}, then ${math("f")} is differentiable at ${math("c")}.`,
+    claim: `If ${f} is continuous at ${c}, then ${f} is differentiable at ${c}.`,
     hint: "This claim is false. Make a sharp corner at c.",
     start: level3Start,
     check: checkLevel3,
     slopes: true,
+    repair: {
+      options: [
+        `Reverse it: differentiable at ${c} implies continuous at ${c}`,
+        `${f} is continuous on the whole interval`,
+        math("f(c)=0"),
+      ],
+      repaired: `If ${f} is differentiable at ${c}, then ${f} is continuous at ${c}.`,
+      reason: "A curve with a slope at c has no gap or jump at c.",
+    },
   },
   {
     id: 4,
@@ -80,16 +119,34 @@ export const LEVELS: Level[] = [
     start: level4Start,
     check: checkLevel4,
     slopes: false,
+    repair: {
+      options: [
+        `${math(String.raw`f \ge 0`)} on the interval`,
+        `${f} is differentiable on the interval`,
+        math("f(-3)=f(3)"),
+      ],
+      repaired: `If ${math(String.raw`f \ge 0`)} and ${math(String.raw`\int_{-3}^{3} f(x)\,dx = 0`)}, then ${math("f(x)=0")} for every ${math("x")}.`,
+      reason: "A continuous curve that is above 0 anywhere has some area, so area 0 forces it flat.",
+    },
   },
   {
     id: 5,
     name: "Flat spot",
     kind: "curve",
-    claim: `If ${math("f")} is continuous and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
+    claim: `If ${f} is continuous and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
     hint: "This claim is false. Join the ends with no flat spot.",
     start: level5Start,
     check: checkLevel5,
     slopes: true,
+    repair: {
+      options: [
+        `${f} is differentiable on ${math("(-3,3)")}`,
+        `${f} is continuous on ${math("[-3,3]")}`,
+        math("f(-3)=f(3)=0"),
+      ],
+      repaired: `If ${f} is continuous, differentiable on ${math("(-3,3)")} and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
+      reason: "With no corners, a curve that ends at its starting height must turn around, and the slope is 0 there.",
+    },
   },
 ];
 

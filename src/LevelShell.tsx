@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from "react";
 import type { LevelResult } from "./engine/curve";
+import { RepairPanel } from "./RepairPanel";
 import type { Level } from "./levels";
 
 function Claim({ html, broken }: { html: string; broken: boolean }) {
@@ -34,6 +35,8 @@ export function LevelShell(props: {
     (result.broken ? ". Claim broken!" : "");
 
   // Keep a polite live region in step with the lights.
+  const [repaired, setRepaired] = useState(false);
+  const [round, setRound] = useState(0);
   const [announce, setAnnounce] = useState("");
   useEffect(() => setAnnounce(status), [status]);
 
@@ -59,7 +62,18 @@ export function LevelShell(props: {
       </ul>
       {result.note && <p className="note">{result.note}</p>}
 
-      <button type="button" onClick={onReset}>
+      {(result.broken || repaired) && (
+        <RepairPanel key={round} repair={level.repair} onRepaired={() => setRepaired(true)} />
+      )}
+
+      <button
+        type="button"
+        onClick={() => {
+          onReset();
+          setRepaired(false);
+          setRound((r) => r + 1);
+        }}
+      >
         Reset
       </button>
       <div className="sr-only" aria-live="polite">
