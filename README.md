@@ -21,28 +21,45 @@ picking the missing condition.
 | 8 | If the terms go to 0, the series converges |
 
 <p>
-  <img src="docs/level2-start.png" alt="Level 2 at the start" width="240">
-  <img src="docs/level2-broken.png" alt="Level 2 after the claim breaks" width="240">
-  <img src="docs/level5-handles.png" alt="Level 5 with slope handles" width="240">
+  <img src="docs/level2-start.png" alt="Level 2 at the start: arrows point at the dot to drag" width="240">
+  <img src="docs/level2-broken.png" alt="Level 2 after the claim breaks, with the ghost of the start" width="240">
+  <img src="docs/level4-area.png" alt="Level 4 with the area above and below the axis marked + and -" width="240">
 </p>
 
 ## How to play
 
 1. Read the claim. It is false.
-2. Change the object until the lights for the conditions are on and the
-   light for the conclusion is off. On the curve levels, drag the dots up and
-   down. On levels 3 and 5, pick a dot, then use **Smooth** or **Corner** and
-   drag its two diamond handles to change the slopes. On levels 6 and 7, use
-   the + and - buttons. On level 8, move the slider and the switch.
-3. The claim shatters. Pick the condition that repairs the theorem.
+2. The lights read "Assume ... then ...". Change the object until every
+   **Assume** light is on and the **Then** light is off. That is the win.
+   - Curve levels: drag the dots up and down. A faint dashed ghost shows where
+     the curve started.
+   - Levels 3 and 5: pick a dot, use **Smooth** or **Corner**, and drag its two
+     diamond handles to change the slopes.
+   - Levels 6 and 7: use the + and - buttons. The unit square glides to its new
+     shape.
+   - Level 8: move the slider and the switch. Bars show the terms and a line
+     shows the partial sums.
+3. The claim breaks into pieces. Pick the condition that repairs the theorem.
+   A wrong pick is crossed out and says why it fails.
 4. Read the repaired theorem and the one-sentence reason, then go on.
+
+Each level also marks the thing it is about: the area above and below the axis
+and the integral (level 4), the highest point (level 1), where the slope is 0
+(level 5), the two tangents at c (level 3) and whether f is above or below f(c)
+beside c (level 2). All of these come from the same engine that decides the
+win.
 
 Keyboard: Tab to a dot or handle, then use the arrow keys (0.25 per press).
 Touch and mouse both work, and the page does not scroll while you hold a dot.
-Light changes are announced to screen readers (not yet tried with a real one). With reduced motion turned on,
-the claim is struck through instead of shattering.
+The Back button follows the level list and the levels. Light changes are
+announced to screen readers (not yet tried with a real one). With reduced
+motion turned on, nothing flies or glides, and the claim is struck through
+instead.
 
-Progress (which levels you repaired) is kept in your browser only.
+Progress (which levels you repaired) is kept in your browser only. **Reset
+progress** on the level list asks first.
+
+On screens 768 px wide or more, the picture and the lights sit side by side.
 
 ## Run it
 
@@ -57,7 +74,7 @@ Open the address that Vite prints.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Unit tests for the maths in `src/engine` and the level data |
+| `npm test` | Unit tests for the maths in `src/engine`, the level data and the screens |
 | `npm run typecheck` | TypeScript check of all sources |
 | `npm run build` | Static build into `dist/`, ready for any static host (for example Vercel) |
 | `npm run test:e2e` | Plays every level in a real browser |
@@ -65,7 +82,8 @@ Open the address that Vite prints.
 `npm run test:e2e` uses the Google Chrome that is already installed, so it
 downloads nothing. It starts the dev server on port 5173, or reuses one that
 is already running there. Vite refuses to start a second dev server for the
-same project on another port, so run it on 5173 (the default) or stop it.
+same project, so if yours runs on another port, set `E2E_PORT` to that port
+(in PowerShell: `$env:E2E_PORT="3100"`).
 
 ## How it works
 
@@ -75,7 +93,9 @@ same project on another port, so run it on 5173 (the default) or stop it.
 - Levels are data in `src/levels.ts`: the claim, a start object that does not
   break the claim, a check function and the repair options.
 - Matrices are 2x2 with whole numbers from -5 to 5. Level 8 uses the rule on
-  p and the alternating switch. The partial-sum plot is only a picture.
+  p and the alternating switch. The bars and partial sums are only a picture.
+- The matrix and series screens load only when a level needs them, and KaTeX
+  and React are in their own files, so no file is over 500 kB.
 - No AI decides anything in the game, and there are no keys or accounts.
 
 ## Stack
