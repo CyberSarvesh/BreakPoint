@@ -3,6 +3,13 @@ import type { LevelResult } from "./engine/curve";
 import { RepairPanel } from "./RepairPanel";
 import type { Level } from "./levels";
 
+/**
+ * Every claim reads "assume these, then that". The last light is the
+ * conclusion; the others are what we assume. "Then: no" is the win.
+ */
+export const lightRole = (index: number, count: number): "Assume" | "Then" =>
+  index === count - 1 ? "Then" : "Assume";
+
 /** How long the lights must stay the same before a screen reader hears them. */
 export const ANNOUNCE_DELAY_MS = 300;
 
@@ -50,7 +57,9 @@ export function LevelShell(props: {
 }) {
   const { level, result, onReset, onMenu, onRepaired, onNext, focusOnMount, children } = props;
   const status =
-    result.lights.map((l) => `${l.label}: ${l.ok ? "yes" : "no"}`).join(". ") +
+    result.lights
+      .map((l, i) => `${lightRole(i, result.lights.length)}: ${l.label}: ${l.ok ? "yes" : "no"}`)
+      .join(". ") +
     (result.broken ? ". Claim broken!" : "");
 
   const [repaired, setRepaired] = useState(false);
@@ -85,11 +94,12 @@ export function LevelShell(props: {
       {children}
 
       <ul className="lights">
-        {result.lights.map((l) => (
+        {result.lights.map((l, i) => (
           <li key={l.id} className={l.ok ? "on" : "off"}>
             <span className="icon" aria-hidden="true">
               {l.ok ? "\u2713" : "\u2715"}
             </span>
+            <span className="role">{lightRole(i, result.lights.length)}</span>
             {l.label}
             <span className="state">{l.ok ? "yes" : "no"}</span>
           </li>

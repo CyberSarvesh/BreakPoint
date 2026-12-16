@@ -164,6 +164,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .icon { font-weight: 800; width: 1.4em; text-align: center; }
 .on .icon { color: var(--good); }
 .off .icon { color: var(--bad); }
+.role { flex: none; min-width: 3.9em; padding: 2px 8px; border-radius: 99px; background: #151a33; color: var(--dim); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; text-align: center; }
 .state { margin-left: auto; color: var(--dim); }
 button {
   font: inherit; font-weight: 600; color: var(--ink); background: transparent;
