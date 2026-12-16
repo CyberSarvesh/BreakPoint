@@ -111,12 +111,15 @@ export function slopeSurvey(curve: Curve): { zero: boolean; minAbs: number } {
     const a3 = p.m0 + p.m1 - 2 * p.D;
     // f' at t = 0, at its turning point if inside (0, 1), and at t = 1.
     // f' is monotone between these, so the signs tell if it crosses 0.
+    // A flat stretch: f' is 0 all along it.
+    if (p.D === 0 && p.m0 === 0 && p.m1 === 0) zero = true;
     const samples = [p.m0];
     if (a3 !== 0) {
       const t = -a2 / (3 * a3);
       if (t > 0 && t < 1) {
         const g = p.m0 + 2 * a2 * t + 3 * a3 * t * t;
-        if (g === 0) zero = true;
+        // f' touches 0 here. Tested without the rounding in g.
+        if (a2 * a2 === 3 * a3 * p.m0) zero = true;
         samples.push(g);
       }
     }

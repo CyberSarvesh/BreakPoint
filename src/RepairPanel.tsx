@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Repair } from "./levels";
+import { whenReleased } from "./release";
 import { shuffled } from "./repair";
 
 /** "Repair the theorem": pick the missing condition from three options. */
@@ -15,9 +16,7 @@ export function RepairPanel(props: {
   const [done, setDone] = useState(false);
   const ref = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    ref.current?.scrollIntoView?.({ block: "nearest" });
-  }, []);
+  useEffect(() => whenReleased(() => ref.current?.scrollIntoView?.({ block: "nearest" })), []);
 
   const pick = (i: number) => {
     if (i === 0) {

@@ -1,4 +1,4 @@
-import { ENTRY_MAX, type Mat, add, det, mul, setEntry, squareImage } from "./engine/matrix";
+import { ENTRY_MAX, type Mat, add, det, mul, setEntry, squareExtent, squareImage } from "./engine/matrix";
 
 const NAMES = ["row 1, column 1", "row 1, column 2", "row 2, column 1", "row 2, column 2"];
 
@@ -34,8 +34,6 @@ function MatrixInput(props: { name: string; m: Mat; onChange: (m: Mat) => void }
   );
 }
 
-const R = 5; // pictures show -5 to 5; bigger shapes are cut off at the edge
-
 /** What a matrix does to the unit square, drawn as a shape. */
 function Square(props: { label: string; m: Mat }) {
   const { label, m } = props;
@@ -43,10 +41,12 @@ function Square(props: { label: string; m: Mat }) {
     .map(([x, y]) => `${x},${y}`)
     .join(" ");
   const d = det(m);
+  const R = squareExtent(m); // zooms out so the whole shape shows
+  const pad = R / 5;
   return (
     <figure className="square">
       <svg
-        viewBox={`${-R - 1} ${-R - 1} ${2 * R + 2} ${2 * R + 2}`}
+        viewBox={`${-R - pad} ${-R - pad} ${2 * (R + pad)} ${2 * (R + pad)}`}
         role="img"
         aria-label={`${label} turns the unit square into a shape with area ${Math.abs(d)}`}
       >

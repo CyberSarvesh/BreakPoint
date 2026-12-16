@@ -42,6 +42,10 @@ export function squareImage(A: Mat): [number, number][] {
   ];
 }
 
+/** How far a picture must reach to show the whole shape; at least 5. */
+export const squareExtent = (A: Mat): number =>
+  Math.max(ENTRY_MAX, ...squareImage(A).flat().map(Math.abs));
+
 /** Level 6: if AB = 0, then A = 0 or B = 0. */
 export function checkLevel6(A: Mat, B: Mat): LevelResult {
   const product0 = isZero(mul(A, B));

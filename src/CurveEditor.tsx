@@ -136,7 +136,9 @@ export function CurveEditor(props: {
             }
             const m = side === "left" ? sel.leftSlope : sel.rightSlope;
             const hx = svgX(curve.x0 + selected) + (side === "right" ? HANDLE_DX : -HANDLE_DX);
-            const hy = svgY(sel.y) - m * (HANDLE_DX / X_STEP) * UNIT;
+            // Kept inside the plot so a steep slope can still be grabbed.
+            const rawY = svgY(sel.y) - m * (HANDLE_DX / X_STEP) * UNIT;
+            const hy = Math.min(H - 8, Math.max(8, rawY));
             return (
               <g
                 key={side}

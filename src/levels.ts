@@ -180,7 +180,7 @@ export const LEVELS: Level[] = [
         `${math("A")} is not equal to ${math("B")}`,
       ],
       repaired: `If ${math("AB=0")} and ${math("A")} is invertible, then ${math("B=0")}.`,
-      reason: "Multiply both sides of AB = 0 by the inverse of A, and only B = 0 is left.",
+      reason: "Multiply AB = 0 on the left by the inverse of A, and you get B = 0.",
     },
   },
   {
@@ -199,7 +199,7 @@ export const LEVELS: Level[] = [
         `${math(String.raw`\det A > 0`)} and ${math(String.raw`\det B > 0`)}`,
       ],
       repaired: `If ${math("A")} and ${math("B")} are symmetric positive definite, then ${math("A+B")} is invertible.`,
-      reason: "A + B is positive definite too, because two positive numbers add to a positive number, so it never sends a nonzero vector to 0.",
+      reason: "For every nonzero vector x, x\u1d40(A + B)x adds two positive numbers, so (A + B)x cannot be 0.",
     },
   },
   {
