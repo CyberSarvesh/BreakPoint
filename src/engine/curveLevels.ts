@@ -136,6 +136,38 @@ export function slopeSurvey(curve: Curve): { zero: boolean; minAbs: number } {
   return { zero, minAbs };
 }
 
+/** A place where f' = 0: one point (from = to) or a flat stretch. */
+export type SlopeZero = { from: number; to: number };
+
+/**
+ * Every place inside (-3, 3) where f' = 0, from left to right. Same rules as
+ * `slopeSurvey`: a knot counts only if both its slopes are 0, and a corner
+ * with slope 0 on one side does not.
+ */
+export function slopeZeros(curve: Curve): SlopeZero[] {
+  const last = curve.knots.length - 1;
+  const found: SlopeZero[] = [];
+  for (let i = 1; i < last; i++) {
+    const k = curve.knots[i];
+    if (k.leftSlope === 0 && k.rightSlope === 0) {
+      found.push({ from: curve.x0 + i, to: curve.x0 + i });
+    }
+  }
+  for (let i = 0; i < last; i++) {
+    const p = piece(curve, i);
+    const x = curve.x0 + i;
+    if (p.D === 0 && p.m0 === 0 && p.m1 === 0) {
+      found.push({ from: x, to: x + 1 });
+      continue;
+    }
+    // Roots strictly inside the piece. The ends are knots, handled above.
+    for (const t of new Set(slopeRoots(p))) {
+      if (t > 1e-9 && t < 1 - 1e-9) found.push({ from: x + t, to: x + t });
+    }
+  }
+  return found.sort((a, b) => a.from - b.from || a.to - b.to);
+}
+
 /** Level 5: if f(-3) = f(3), then f'(x) = 0 somewhere in between. */
 export function checkLevel5(curve: Curve): LevelResult {
   const endsEqual = curve.knots[0].y === curve.knots[curve.knots.length - 1].y;

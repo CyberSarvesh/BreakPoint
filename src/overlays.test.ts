@@ -2,8 +2,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CurveEditor } from "./CurveEditor";
-import { level4Start } from "./engine/curveLevels";
-import { setHeight } from "./engine/edit";
+import { level4Start, level5Start } from "./engine/curveLevels";
+import { setHeight, setMode, setSlope } from "./engine/edit";
 import { integralText, overlays } from "./overlays";
 
 const draw = (curve = level4Start()) =>
@@ -35,5 +35,33 @@ describe("level 4 shading", () => {
   });
   it("does not catch pointer events", () => {
     expect(draw()).toContain('class="overlay"');
+  });
+});
+
+const drawFive = (curve = level5Start()) =>
+  renderToStaticMarkup(
+    createElement(CurveEditor, { curve, onChange: () => {}, over: overlays[5].over, slopes: true }),
+  );
+
+describe("level 5 marks", () => {
+  it("rings the one place where f-prime is 0 on the start, at the top of the hill", () => {
+    const html = drawFive();
+    expect(html.match(/class="zero-ring"/g)).toHaveLength(1);
+    // x = 0 is plot x 180; height 3 is plot y 130 - 3 * 40 = 10.
+    expect(html).toContain('<circle cx="180" cy="10" r="13" class="zero-circle"></circle>');
+    expect(html).toContain("f\u2032 = 0 at the ring");
+  });
+  it("marks nothing, and says so, once the top is a corner with straight sides", () => {
+    let c = setMode(level5Start(), 3, "corner");
+    c = setSlope(setSlope(c, 3, "left", 1), 3, "right", -1);
+    const html = drawFive(c);
+    expect(html).not.toContain("zero-ring");
+    expect(html).toContain("f\u2032 is never 0");
+  });
+  it("marks a flat stretch with a bar", () => {
+    const c = level5Start();
+    c.knots[1] = { ...c.knots[1], y: 3, rightSlope: 0, leftSlope: 0 };
+    c.knots[2] = { ...c.knots[2], y: 3, rightSlope: 0, leftSlope: 0 };
+    expect(drawFive(c)).toContain("zero-flat");
   });
 });

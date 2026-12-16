@@ -85,6 +85,9 @@ button.primary { margin-top: 12px; background: var(--accent); border-color: var(
 .tint-neg { fill: rgba(255, 107, 129, 0.16); }
 .mark-pos { fill: var(--good); font-size: 13px; font-weight: 700; }
 .mark-neg { fill: var(--bad); font-size: 13px; font-weight: 700; }
+.zero-circle { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+.zero-tick { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.zero-flat { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; opacity: 0.7; }
 .ibox { fill: #151a33; stroke: #3a4270; }
 .ivalue { fill: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ghost { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.45; pointer-events: none; }

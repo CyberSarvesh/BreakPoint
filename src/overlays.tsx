@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Geo } from "./CurveEditor";
 import { evalF } from "./engine/curve";
-import { integral } from "./engine/curveLevels";
+import { integral, slopeZeros } from "./engine/curveLevels";
 
 /** Extra drawing for a curve level. Drawn with pointer events off. */
 export type Overlay = { under?: (g: Geo) => ReactNode; over?: (g: Geo) => ReactNode };
@@ -62,6 +62,36 @@ function AreaShading(g: Geo) {
   );
 }
 
+/**
+ * Level 5: a ring and a flat tick on the curve wherever f' = 0, a bar over a
+ * flat stretch, and a line of words that says how many there are.
+ */
+function ZeroMarks(g: Geo) {
+  const zeros = slopeZeros(g.curve);
+  const n = zeros.length;
+  const words = n === 0 ? "f\u2032 is never 0" : n === 1 ? "f\u2032 = 0 at the ring" : "f\u2032 = 0 at the rings";
+  return (
+    <g className="overlay" aria-hidden="true">
+      {zeros.map((z) => {
+        const y = g.y(evalF(g.curve, z.from));
+        return z.from === z.to ? (
+          <g key={z.from} className="zero-ring">
+            <line x1={g.x(z.from) - 22} x2={g.x(z.from) + 22} y1={y} y2={y} className="zero-tick" />
+            <circle cx={g.x(z.from)} cy={y} r={13} className="zero-circle" />
+          </g>
+        ) : (
+          <line key={z.from} x1={g.x(z.from)} x2={g.x(z.to)} y1={y} y2={y} className="zero-flat" />
+        );
+      })}
+      <rect x={8} y={g.height - 30} width={150} height={24} rx={8} className="ibox" />
+      <text x={16} y={g.height - 13} className="ivalue">
+        {words}
+      </text>
+    </g>
+  );
+}
+
 export const overlays: Record<number, Overlay> = {
   4: { under: AreaShading },
+  5: { over: ZeroMarks },
 };
