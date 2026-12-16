@@ -17,8 +17,17 @@ function Screen({ level }: { level: Level }) {
   return <CurveScreen level={level} />;
 }
 
+/** Open on level 2 (the hook), or on the level named in the URL, e.g. #3. */
+function idFromHash(): number {
+  try {
+    return Number(window.location.hash.slice(1)) || 2;
+  } catch {
+    return 2;
+  }
+}
+
 export function App() {
-  const [id] = useState(2);
+  const [id] = useState(idFromHash);
   const level = levelById(id);
   return <Screen key={level.id} level={level} />;
 }

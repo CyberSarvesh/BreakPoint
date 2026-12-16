@@ -1,5 +1,12 @@
 import katex from "katex";
-import { type Curve, type LevelResult, checkLevel2, level2Start } from "./engine/curve";
+import {
+  type Curve,
+  type LevelResult,
+  checkLevel2,
+  checkLevel3,
+  level2Start,
+  level3Start,
+} from "./engine/curve";
 
 export const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
 
@@ -32,6 +39,16 @@ export const LEVELS: Level[] = [
     start: level2Start,
     check: checkLevel2,
     slopes: false,
+  },
+  {
+    id: 3,
+    name: "Continuity",
+    kind: "curve",
+    claim: `If ${math("f")} is continuous at ${math("c")}, then ${math("f")} is differentiable at ${math("c")}.`,
+    hint: "This claim is false. Make a sharp corner at c.",
+    start: level3Start,
+    check: checkLevel3,
+    slopes: true,
   },
 ];
 
