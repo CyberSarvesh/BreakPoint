@@ -39,7 +39,7 @@ picking the missing condition.
 
 Keyboard: Tab to a dot or handle, then use the arrow keys (0.25 per press).
 Touch and mouse both work, and the page does not scroll while you hold a dot.
-Light changes are read out by screen readers. With reduced motion turned on,
+Light changes are announced to screen readers (not yet tried with a real one). With reduced motion turned on,
 the claim is struck through instead of shattering.
 
 Progress (which levels you repaired) is kept in your browser only.
