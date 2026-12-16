@@ -43,6 +43,17 @@ export type Geo = {
   path: (c: Curve) => string;
 };
 
+/** Pulse ring and up/down arrows around a dot: "drag me". */
+function Nudge({ cx, cy }: { cx: number; cy: number }) {
+  return (
+    <g className="nudge overlay" aria-hidden="true">
+      <circle className="pulse" cx={cx} cy={cy} r={16} />
+      <path d={`M${cx},${cy - 34} l-7,10 h14 z`} />
+      <path d={`M${cx},${cy + 34} l-7,-10 h14 z`} />
+    </g>
+  );
+}
+
 type Drag = { kind: "knot"; i: number } | { kind: "handle"; i: number; side: "left" | "right" };
 
 const arrow = (key: string) =>
@@ -56,11 +67,18 @@ export function CurveEditor(props: {
   curve: Curve;
   onChange: (c: Curve) => void;
   slopes?: boolean;
+  /** Index of a knot to point at (pulse and arrows) until the player first changes the curve. */
+  nudge?: number;
   /** Extra drawing under the curve (shading) and over it (marks). */
   under?: (g: Geo) => ReactNode;
   over?: (g: Geo) => ReactNode;
 }) {
-  const { curve, onChange, slopes = false, under, over } = props;
+  const { curve, slopes = false, nudge, under, over } = props;
+  const [touched, setTouched] = useState(false);
+  const onChange = (c: Curve) => {
+    setTouched(true);
+    props.onChange(c);
+  };
   const geo: Geo = {
     curve,
     x: (x) => svgX(x),
@@ -137,6 +155,7 @@ export function CurveEditor(props: {
         {under?.(geo)}
         <path className="curve" d={curvePath(curve)} />
         {over?.(geo)}
+        {nudge !== undefined && !touched && <Nudge cx={svgX(curve.x0 + nudge)} cy={svgY(curve.knots[nudge].y)} />}
         {curve.knots.map((k, i) => {
           const x = curve.x0 + i;
           return (

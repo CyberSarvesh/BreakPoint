@@ -78,6 +78,9 @@ button.primary { margin-top: 12px; background: var(--accent); border-color: var(
 .cline { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 4; opacity: 0.7; }
 .clabel { fill: var(--accent); font-size: 12px; }
 .overlay { pointer-events: none; }
+.nudge path { fill: var(--accent); }
+.pulse { fill: none; stroke: var(--accent); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; animation: pulse 1.4s ease-out infinite; }
+@keyframes pulse { from { transform: scale(0.8); opacity: 0.95; } to { transform: scale(1.9); opacity: 0; } }
 .tint-pos { fill: rgba(94, 234, 212, 0.14); }
 .tint-neg { fill: rgba(255, 107, 129, 0.16); }
 .mark-pos { fill: var(--good); font-size: 13px; font-weight: 700; }
@@ -165,6 +168,7 @@ button:hover { border-color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .shard { display: none; }
+  .pulse { display: none; }
   .settled { animation: none; }
   .repair { animation: none; }
 }

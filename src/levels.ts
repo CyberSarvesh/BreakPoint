@@ -49,6 +49,8 @@ export type CurveLevel = Base & {
   check: (c: Curve) => LevelResult;
   /** Show the smooth/corner switch and slope handles. */
   slopes: boolean;
+  /** A knot to point at until the player first changes the curve. */
+  nudge?: number;
 };
 
 export type MatrixLevel = Base & {
@@ -103,6 +105,7 @@ export const LEVELS: Level[] = [
     start: level2Start,
     check: checkLevel2,
     slopes: false,
+    nudge: 2, // the dot just left of c
     repair: {
       options: [
         `${math("f'")} changes sign at ${c}`,

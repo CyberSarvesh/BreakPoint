@@ -36,6 +36,7 @@ function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
         curve={curve}
         onChange={setCurve}
         slopes={level.slopes}
+        nudge={level.nudge}
         under={overlays[level.id]?.under}
         over={overlays[level.id]?.over}
       />

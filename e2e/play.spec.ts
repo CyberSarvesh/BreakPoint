@@ -148,9 +148,13 @@ test("the start of every level does not break its claim", async ({ page }) => {
 
 test("level 2 works from the keyboard", async ({ page }) => {
   await page.goto("/#2");
+  // The nudge shows until the first change, then goes.
+  await expect(page.locator(".nudge")).toHaveCount(1);
   const knot = page.getByRole("slider", { name: "Point at x = -1" });
   await knot.focus();
-  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator(".nudge")).toHaveCount(0);
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
   await expectBroken(page);
   await expect(knot).toHaveAttribute("aria-valuenow", "-0.5");
 });
