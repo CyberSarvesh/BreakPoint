@@ -166,6 +166,34 @@ test("the Back and Forward buttons follow the level list and the levels", async 
   await expect(page.locator(".levels")).toBeVisible();
 });
 
+test("Reset progress asks first, and Keep my progress changes nothing", async ({ page }) => {
+  await page.goto("/#levels");
+  await page.evaluate(() => localStorage.setItem("breakpoint.progress", "[1,2]"));
+  await page.reload();
+  await expect(page.locator(".tag.done")).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Reset progress" }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("button", { name: "Keep my progress" }).click();
+  await expect(page.locator(".tag.done")).toHaveCount(2);
+
+  await page.getByRole("button", { name: "Reset progress" }).click();
+  await page.getByRole("button", { name: "Yes, reset" }).click();
+  await expect(page.locator(".tag.done")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Reset progress" })).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".tag.done")).toHaveCount(0);
+});
+
+test("every claim on the level list takes one line at 360 px", async ({ page }) => {
+  await page.goto("/#levels");
+  const heights = await page.locator(".claim-line").evaluateAll((els) =>
+    els.map((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))),
+  );
+  expect(heights).toHaveLength(8);
+  expect(heights.every((h) => h === 1)).toBe(true);
+});
+
 test("level 2 works from the keyboard", async ({ page }) => {
   await page.goto("/#2");
   // The nudge shows until the first change, then goes.

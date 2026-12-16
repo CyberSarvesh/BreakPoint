@@ -32,10 +32,16 @@ h1 { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--dim); margin: 0 0 12
 .menu { position: absolute; left: 0; top: 0; padding: 8px 14px; }
 .pick { margin: 8px 0 4px; font-size: 1.5rem; }
 .levels { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
-.card { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; min-height: 60px; background: var(--panel); border-color: #3a4270; }
-.num { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #1a1400; font-weight: 800; }
-.name { font-size: 1.1rem; }
-.tag { margin-left: auto; color: var(--dim); font-weight: 500; }
+.card { width: 100%; display: grid; grid-template-columns: 34px 1fr auto; grid-template-areas: "num name tag" "claim claim claim"; align-items: center; column-gap: 12px; row-gap: 6px; text-align: left; padding: 12px 14px; min-height: 60px; background: var(--panel); border-color: #3a4270; }
+.num { grid-area: num; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #1a1400; font-weight: 800; }
+.texts { display: contents; }
+.name { grid-area: name; font-size: 1.1rem; }
+.claim-line { grid-area: claim; color: var(--dim); font-size: 0.8rem; font-weight: 500; line-height: 1.25; }
+.quiet { margin-top: 18px; border-color: #3a4270; color: var(--dim); }
+.confirm { margin-top: 18px; padding: 14px; border-radius: 16px; border: 2px solid var(--bad); background: var(--panel); }
+.confirm p { margin: 0 0 10px; }
+.confirm-buttons { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.tag { grid-area: tag; color: var(--dim); font-weight: 500; }
 .tag.done { color: var(--good); font-weight: 700; }
 button.primary { margin-top: 12px; background: var(--accent); border-color: var(--accent); color: #1a1400; }
 .claim {

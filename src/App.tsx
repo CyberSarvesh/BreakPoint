@@ -80,9 +80,15 @@ function Screen({ level, nav }: { level: Level; nav: Nav }) {
   return <SeriesScreen level={level} nav={nav} />;
 }
 
-function LevelSelect(props: { done: number[]; onPick: (id: number) => void; focusOnMount: boolean }) {
-  const { done, onPick, focusOnMount } = props;
+export function LevelSelect(props: {
+  done: number[];
+  onPick: (id: number) => void;
+  onReset: () => void;
+  focusOnMount: boolean;
+}) {
+  const { done, onPick, onReset, focusOnMount } = props;
   const ref = useRef<HTMLElement>(null);
+  const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (focusOnMount) ref.current?.focus();
   }, [focusOnMount]);
@@ -98,7 +104,10 @@ function LevelSelect(props: { done: number[]; onPick: (id: number) => void; focu
           <li key={l.id}>
             <button type="button" className="card" onClick={() => onPick(l.id)}>
               <span className="num">{l.id}</span>
-              <span className="name">{l.name}</span>
+              <span className="texts">
+                <span className="name">{l.name}</span>
+                <span className="claim-line">{l.short}</span>
+              </span>
               <span className={done.includes(l.id) ? "tag done" : "tag"}>
                 {done.includes(l.id) ? "\u2713 Repaired" : "Not yet"}
               </span>
@@ -106,6 +115,32 @@ function LevelSelect(props: { done: number[]; onPick: (id: number) => void; focu
           </li>
         ))}
       </ul>
+      {done.length > 0 &&
+        (asking ? (
+          <div className="confirm" role="alertdialog" aria-label="Reset progress?">
+            <p>Forget every level you repaired? This cannot be undone.</p>
+            <div className="confirm-buttons">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => {
+                  setAsking(false);
+                  onReset();
+                  ref.current?.focus();
+                }}
+              >
+                Yes, reset
+              </button>
+              <button type="button" onClick={() => setAsking(false)}>
+                Keep my progress
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="quiet" onClick={() => setAsking(true)}>
+            Reset progress
+          </button>
+        ))}
     </main>
   );
 }
@@ -147,7 +182,12 @@ export function App() {
     }
   };
 
-  if (id === null) return <LevelSelect done={done} onPick={setId} focusOnMount={moved} />;
+  const resetProgress = () => {
+    setDone([]);
+    saveDone([]);
+  };
+
+  if (id === null) return <LevelSelect done={done} onPick={setId} onReset={resetProgress} focusOnMount={moved} />;
 
   const level = levelById(id);
   const next = LEVELS[LEVELS.findIndex((l) => l.id === level.id) + 1];

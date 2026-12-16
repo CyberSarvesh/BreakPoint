@@ -37,6 +37,8 @@ type Base = {
   id: number;
   /** Short name for the level list. */
   name: string;
+  /** The claim in one plain line, for the level list. */
+  short: string;
   /** The false claim as HTML (text with KaTeX maths). */
   claim: string;
   hint: string;
@@ -76,6 +78,7 @@ export const LEVELS: Level[] = [
   {
     id: 1,
     name: "Local max",
+    short: "A strict local max is the highest point",
     kind: "curve",
     claim: `If ${f} has a strict local max at ${c}, then ${math("f(c)")} is the highest value of ${f}.`,
     hint: "This claim is false. Put a point higher than c.",
@@ -99,6 +102,7 @@ export const LEVELS: Level[] = [
   {
     id: 2,
     name: "Zero slope",
+    short: "If f\u2032(c) = 0, c is a local max or min",
     kind: "curve",
     claim: `If ${math("f'(c)=0")}, then ${c} is a local max or min.`,
     hint: "This claim is false. Drag the dots to break it.",
@@ -123,6 +127,7 @@ export const LEVELS: Level[] = [
   {
     id: 3,
     name: "Continuity",
+    short: "Continuous at c means differentiable at c",
     kind: "curve",
     claim: `If ${f} is continuous at ${c}, then ${f} is differentiable at ${c}.`,
     hint: "This claim is false. Make a sharp corner at c.",
@@ -146,6 +151,7 @@ export const LEVELS: Level[] = [
   {
     id: 4,
     name: "Zero area",
+    short: "If the integral is 0, f is 0 everywhere",
     kind: "curve",
     claim: `If ${math(String.raw`\int_{-3}^{3} f(x)\,dx = 0`)}, then ${math("f(x)=0")} for every ${math("x")}.`,
     hint: "This claim is false. Make the area exactly 0, but not flat.",
@@ -169,6 +175,7 @@ export const LEVELS: Level[] = [
   {
     id: 5,
     name: "Flat spot",
+    short: "If f(\u22123) = f(3), then f\u2032 = 0 somewhere",
     kind: "curve",
     claim: `If ${f} is continuous and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
     hint: "This claim is false. Join the ends with no flat spot.",
@@ -192,6 +199,7 @@ export const LEVELS: Level[] = [
   {
     id: 6,
     name: "Zero product",
+    short: "If AB = 0, then A = 0 or B = 0",
     kind: "matrix",
     claim: `If ${math("AB=0")}, then ${math("A=0")} or ${math("B=0")}.`,
     hint: "This claim is false. Make two matrices that are not 0 multiply to 0.",
@@ -215,6 +223,7 @@ export const LEVELS: Level[] = [
   {
     id: 7,
     name: "Invertible sum",
+    short: "If A and B are invertible, so is A + B",
     kind: "matrix",
     claim: `If ${math("A")} and ${math("B")} are invertible, then so is ${math("A+B")}.`,
     hint: "This claim is false. Make A + B flatten the square.",
@@ -238,6 +247,7 @@ export const LEVELS: Level[] = [
   {
     id: 8,
     name: "Series",
+    short: "If the terms go to 0, the series converges",
     kind: "series",
     claim: `If the terms ${math("a_n")} go to 0, then the series ${math(String.raw`\sum a_n`)} converges.`,
     hint: "This claim is false. Shrink the terms but keep the sum growing.",
