@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Geo } from "./CurveEditor";
 import { evalF } from "./engine/curve";
-import { integral, slopeZeros } from "./engine/curveLevels";
+import { highestPoint, integral, slopeZeros } from "./engine/curveLevels";
 
 /** Extra drawing for a curve level. Drawn with pointer events off. */
 export type Overlay = { under?: (g: Geo) => ReactNode; over?: (g: Geo) => ReactNode };
@@ -91,7 +91,27 @@ function ZeroMarks(g: Geo) {
   );
 }
 
+/** Level 1: a dashed line at the top of the curve and an arrow pointing to the highest point. */
+function HighestMark(g: Geo) {
+  const p = highestPoint(g.curve);
+  const px = g.x(p.x);
+  const py = g.y(p.y);
+  const above = py >= 40; // near the top edge, put the label under the point instead
+  const tx = Math.min(g.width - 34, Math.max(34, px));
+  const tri = above ? `M${px},${py - 14} l-7,-11 h14 z` : `M${px},${py + 14} l-7,11 h14 z`;
+  return (
+    <g className="overlay" aria-hidden="true">
+      <line className="high-line" x1={0} x2={g.width} y1={py} y2={py} />
+      <path className="high-arrow" d={tri} />
+      <text className="high-text" x={tx} y={above ? py - 32 : py + 42} textAnchor="middle">
+        highest
+      </text>
+    </g>
+  );
+}
+
 export const overlays: Record<number, Overlay> = {
+  1: { over: HighestMark },
   4: { under: AreaShading },
   5: { over: ZeroMarks },
 };

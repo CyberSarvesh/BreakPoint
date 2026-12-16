@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CurveEditor } from "./CurveEditor";
-import { level4Start, level5Start } from "./engine/curveLevels";
+import { level1Start, level4Start, level5Start } from "./engine/curveLevels";
 import { setHeight, setMode, setSlope } from "./engine/edit";
 import { integralText, overlays } from "./overlays";
 
@@ -63,5 +63,26 @@ describe("level 5 marks", () => {
     c.knots[1] = { ...c.knots[1], y: 3, rightSlope: 0, leftSlope: 0 };
     c.knots[2] = { ...c.knots[2], y: 3, rightSlope: 0, leftSlope: 0 };
     expect(drawFive(c)).toContain("zero-flat");
+  });
+});
+
+const drawOne = (curve = level1Start()) =>
+  renderToStaticMarkup(
+    createElement(CurveEditor, { curve, onChange: () => {}, over: overlays[1].over }),
+  );
+
+describe("level 1 highest mark", () => {
+  it("sits at c, the top of the hill, on the start", () => {
+    const html = drawOne();
+    // Height 2 is plot y 130 - 2 * 40 = 50.
+    expect(html).toContain('<line class="high-line" x1="0" x2="360" y1="50" y2="50"></line>');
+    expect(html).toContain("highest");
+  });
+  it("moves to the raised end, and the label goes under it near the top edge", () => {
+    const c = level1Start();
+    c.knots[6] = { ...c.knots[6], y: 3 };
+    const html = drawOne(c);
+    expect(html).toContain('y1="10" y2="10"');
+    expect(html).toContain('<text class="high-text" x="326" y="52" text-anchor="middle">highest</text>');
   });
 });

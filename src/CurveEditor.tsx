@@ -151,7 +151,7 @@ export function CurveEditor(props: {
       >
         <line className="axis" x1={0} x2={W} y1={ZERO_Y} y2={ZERO_Y} />
         <line className="cline" x1={svgX(0)} x2={svgX(0)} y1={8} y2={H - 8} />
-        <text className="clabel" x={svgX(0) + 6} y={20}>
+        <text className="clabel" x={svgX(0) + 6} y={H - 14}>
           c = 0
         </text>
         {ghost && !sameCurve(ghost, curve) && <path className="ghost" d={curvePath(ghost)} />}

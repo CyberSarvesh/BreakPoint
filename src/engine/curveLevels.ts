@@ -39,6 +39,23 @@ export function maxValue(curve: Curve): number {
   return best;
 }
 
+/**
+ * Where the largest value of f is. If c is just as high as the best point
+ * (within the same 1e-9 as the level 1 check), c is the answer.
+ */
+export function highestPoint(curve: Curve): { x: number; y: number } {
+  let best = { x: curve.x0, y: -Infinity };
+  for (let i = 0; i < curve.knots.length - 1; i++) {
+    const p = piece(curve, i);
+    for (const t of [0, 1, ...slopeRoots(p)]) {
+      const y = pieceValue(p, t);
+      if (y > best.y) best = { x: curve.x0 + i + t, y };
+    }
+  }
+  const c = curve.knots[cIndex(curve)];
+  return best.y <= c.y + 1e-9 ? { x: curve.x0 + cIndex(curve), y: c.y } : best;
+}
+
 /** Level 1: if c is a strict local max, it is the highest point. */
 export function checkLevel1(curve: Curve): LevelResult {
   const { left, right } = besideC(curve);
