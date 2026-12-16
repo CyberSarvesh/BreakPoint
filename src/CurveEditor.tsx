@@ -10,7 +10,13 @@ const ZERO_Y = 130;
 const UNIT = 40; // svg units per 1.0 of y
 const X_LEFT = 30;
 const X_STEP = 50;
-const HANDLE_DX = 28; // svg units from a knot to its slope handle
+const HANDLE_DX = 30; // svg units from a knot to its slope handle
+// Touch targets. At a 360 px screen the plot is about 313 px for 360 units, so
+// a unit is 0.87 px: a radius of 26 gives a 45 px knot target (neighbours overlap
+// by 2 units). Handles share the gap between knots, so their target is smaller
+// (about 31 px); they sit on top of the knots.
+const KNOT_HIT = 26;
+const HANDLE_HIT = 18;
 
 const svgX = (x: number) => X_LEFT + (x + 3) * X_STEP;
 const svgY = (y: number) => ZERO_Y - y * UNIT;
@@ -124,7 +130,7 @@ export function CurveEditor(props: {
               onPointerUp={stop}
               onPointerCancel={stop}
             >
-              <circle className="hit" cx={svgX(x)} cy={svgY(k.y)} r={22} />
+              <circle className="hit" cx={svgX(x)} cy={svgY(k.y)} r={KNOT_HIT} />
               <circle className="dot" cx={svgX(x)} cy={svgY(k.y)} r={9} />
             </g>
           );
@@ -163,7 +169,7 @@ export function CurveEditor(props: {
                   x2={hx}
                   y2={hy}
                 />
-                <circle className="hit" cx={hx} cy={hy} r={14} />
+                <circle className="hit" cx={hx} cy={hy} r={HANDLE_HIT} />
                 <rect
                   className="hdot"
                   x={hx - 6}
