@@ -29,7 +29,11 @@ function curvePath(curve: Curve): string {
 
 function Claim({ broken }: { broken: boolean }) {
   if (!broken) {
-    return <div className="claim" dangerouslySetInnerHTML={{ __html: CLAIM }} />;
+    return (
+      <div className="claim">
+        <span dangerouslySetInnerHTML={{ __html: CLAIM }} />
+      </div>
+    );
   }
   return (
     <div className="claim broken">
@@ -38,8 +42,9 @@ function Claim({ broken }: { broken: boolean }) {
           key={i}
           className={`shard s${i}`}
           aria-hidden={i === 0 ? undefined : true}
-          dangerouslySetInnerHTML={{ __html: CLAIM }}
-        />
+        >
+          <span dangerouslySetInnerHTML={{ __html: CLAIM }} />
+        </div>
       ))}
     </div>
   );
@@ -83,7 +88,7 @@ export function App() {
     <main>
       <h1>BREAKPOINT</h1>
       <Claim broken={result.broken} />
-      {result.broken && <p className="badge">Claim broken</p>}
+      <p className={result.broken ? "badge" : "badge hidden"}>Claim broken</p>
       <p className="hint">This claim is false. Drag the dots to break it.</p>
 
       <svg

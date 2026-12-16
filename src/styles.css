@@ -20,6 +20,8 @@ main {
   margin: 0 auto;
   padding: 16px;
   text-align: center;
+  user-select: none;
+  -webkit-user-select: none;
 }
 h1 { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--dim); margin: 0 0 12px; }
 .claim {
@@ -31,13 +33,14 @@ h1 { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--dim); margin: 0 0 12
   overflow: hidden;
 }
 .claim.broken { position: relative; }
-.shard { grid-area: 1 / 1; opacity: 0.45; }
-.s0 { clip-path: polygon(0 0, 45% 0, 55% 100%, 0 100%); transform: translate(-14px, 10px) rotate(-6deg); }
-.s1 { clip-path: polygon(45% 0, 100% 0, 100% 40%, 52% 55%); transform: translate(12px, -8px) rotate(4deg); }
-.s2 { clip-path: polygon(55% 100%, 52% 55%, 100% 40%, 100% 100%); transform: translate(10px, 16px) rotate(7deg); }
+.shard { grid-area: 1 / 1; }
+.s0 { clip-path: polygon(0 0, 45% 0, 55% 100%, 0 100%); transform: translate(-4px, 3px) rotate(-1.5deg); }
+.s1 { clip-path: polygon(45% 0, 100% 0, 100% 40%, 52% 55%); transform: translate(4px, -3px) rotate(1deg); }
+.s2 { clip-path: polygon(55% 100%, 52% 55%, 100% 40%, 100% 100%); transform: translate(3px, 5px) rotate(2deg); }
 .shard { animation: shatter 0.7s ease-out; }
 @keyframes shatter {
-  from { transform: none; opacity: 1; }
+  from { transform: none; }
+  40% { transform: translate(0, 14px) rotate(9deg); }
 }
 .badge {
   display: inline-block;
@@ -48,6 +51,7 @@ h1 { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--dim); margin: 0 0 12
   color: #1a1400;
   font-weight: 700;
 }
+.badge.hidden { visibility: hidden; }
 .hint { color: var(--dim); margin: 0 0 8px; }
 .plot { user-select: none; -webkit-user-select: none; width: 100%; height: auto; touch-action: none; background: var(--panel); border-radius: 16px; }
 .axis { stroke: #3a4270; stroke-width: 1; }
