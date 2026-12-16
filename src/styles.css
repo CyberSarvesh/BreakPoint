@@ -150,6 +150,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .square figcaption { display: grid; font-size: 0.85rem; color: var(--dim); }
 .square figcaption b { color: var(--ink); }
 .square .flat { color: var(--bad); font-weight: 700; }
+.loading { min-height: 14rem; margin: 0; display: grid; place-items: center; color: var(--dim); }
 .series { display: grid; gap: 10px; }
 .formula { margin: 0; font-size: 1.2rem; }
 .slider { display: grid; gap: 4px; text-align: left; font-weight: 600; }

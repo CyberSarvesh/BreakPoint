@@ -1,8 +1,7 @@
 import "katex/dist/katex.min.css";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { CurveEditor } from "./CurveEditor";
 import { LevelShell } from "./LevelShell";
-import { MatrixEditor } from "./MatrixEditor";
 import {
   type CurveLevel,
   LEVELS,
@@ -13,8 +12,20 @@ import {
 } from "./levels";
 import { overlays } from "./overlays";
 import { hashFor, parseHash } from "./route";
-import { SeriesEditor } from "./SeriesEditor";
 import { loadDone, markDone, saveDone } from "./progress";
+
+// The matrix and series screens are loaded only when a level needs them.
+const MatrixEditor = lazy(() => import("./MatrixEditor").then((m) => ({ default: m.MatrixEditor })));
+const SeriesEditor = lazy(() => import("./SeriesEditor").then((m) => ({ default: m.SeriesEditor })));
+
+/** Shown in the place of a screen that is still loading. It keeps the room. */
+function Loading() {
+  return (
+    <p className="loading" role="status">
+      Loading...
+    </p>
+  );
+}
 
 type Nav = {
   focusOnMount: boolean;
@@ -56,7 +67,9 @@ function MatrixScreen({ level, nav }: { level: MatrixLevel; nav: Nav }) {
       onReset={() => setPair(level.start())}
       {...nav}
     >
-      <MatrixEditor A={pair[0]} B={pair[1]} third={level.third} onChange={(a, b) => setPair([a, b])} />
+      <Suspense fallback={<Loading />}>
+        <MatrixEditor A={pair[0]} B={pair[1]} third={level.third} onChange={(a, b) => setPair([a, b])} />
+      </Suspense>
     </LevelShell>
   );
 }
@@ -70,7 +83,9 @@ function SeriesScreen({ level, nav }: { level: SeriesLevel; nav: Nav }) {
       onReset={() => setState(level.start())}
       {...nav}
     >
-      <SeriesEditor state={state} onChange={setState} />
+      <Suspense fallback={<Loading />}>
+        <SeriesEditor state={state} onChange={setState} />
+      </Suspense>
     </LevelShell>
   );
 }
