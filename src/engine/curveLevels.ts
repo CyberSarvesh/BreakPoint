@@ -90,6 +90,75 @@ export function checkLevel4(curve: Curve): LevelResult {
   };
 }
 
+/** Slopes closer to 0 than this are "too close to call". */
+export const SLOPE_FLOOR = 0.05;
+
+/** Does f' hit 0 somewhere inside (-3, 3), and how small does |f'| get? */
+export function slopeSurvey(curve: Curve): { zero: boolean; minAbs: number } {
+  const last = curve.knots.length - 1;
+  let zero = false;
+  let minAbs = Infinity;
+
+  // A smooth knot with slope 0 inside the interval is a zero.
+  for (let i = 1; i < last; i++) {
+    const k = curve.knots[i];
+    if (k.leftSlope === 0 && k.rightSlope === 0) zero = true;
+  }
+
+  for (let i = 0; i < last; i++) {
+    const p = piece(curve, i);
+    const a2 = 3 * p.D - 2 * p.m0 - p.m1;
+    const a3 = p.m0 + p.m1 - 2 * p.D;
+    // f' at t = 0, at its turning point if inside (0, 1), and at t = 1.
+    // f' is monotone between these, so the signs tell if it crosses 0.
+    const samples = [p.m0];
+    if (a3 !== 0) {
+      const t = -a2 / (3 * a3);
+      if (t > 0 && t < 1) {
+        const g = p.m0 + 2 * a2 * t + 3 * a3 * t * t;
+        if (g === 0) zero = true;
+        samples.push(g);
+      }
+    }
+    samples.push(p.m1);
+    for (const g of samples) minAbs = Math.min(minAbs, Math.abs(g));
+    // Compare neighbouring non-zero signs. A zero at a knot is not counted
+    // here: at a corner the slope jumps, and at a smooth knot it is handled above.
+    const signs = samples.filter((g) => g !== 0).map((g) => Math.sign(g));
+    for (let j = 1; j < signs.length; j++) if (signs[j] !== signs[j - 1]) zero = true;
+  }
+  return { zero, minAbs };
+}
+
+/** Level 5: if f(-3) = f(3), then f'(x) = 0 somewhere in between. */
+export function checkLevel5(curve: Curve): LevelResult {
+  const endsEqual = curve.knots[0].y === curve.knots[curve.knots.length - 1].y;
+  const { zero, minAbs } = slopeSurvey(curve);
+  const tooClose = endsEqual && !zero && minAbs < SLOPE_FLOOR;
+  return {
+    lights: [
+      { id: "ends", label: "f(-3) = f(3)", ok: endsEqual },
+      { id: "zero", label: "f\u2032 = 0 somewhere", ok: zero },
+    ],
+    broken: endsEqual && !zero && minAbs >= SLOPE_FLOOR,
+    note: tooClose ? "Too close to call, make it steeper" : undefined,
+  };
+}
+
+/** Level 5 start: a hill with slope 0 at the top, so the claim holds. */
+export function level5Start(): Curve {
+  const slopes = [1, 1, 1, 0, -1, -1, -1];
+  return {
+    x0: -3,
+    knots: [0, 1, 2, 3, 2, 1, 0].map((y, i) => ({
+      y,
+      leftSlope: slopes[i],
+      rightSlope: slopes[i],
+      mode: "smooth" as const,
+    })),
+  };
+}
+
 /** Level 4 start: a bump above the axis, so the integral is not 0. */
 export function level4Start(): Curve {
   return flat([0, 0, 1, 2, 1, 0, 0]);
