@@ -96,6 +96,23 @@ button:disabled { opacity: 0.4; cursor: default; }
 .repaired { margin: 6px 0; font-size: 1.1rem; }
 .reason { margin: 0; color: var(--dim); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.matrices { background: var(--panel); border-radius: 16px; padding: 12px 8px; }
+.inputs { display: grid; justify-items: center; gap: 10px; margin-bottom: 12px; }
+.matrix { display: flex; align-items: center; gap: 8px; }
+.mname { font-weight: 800; color: var(--accent); }
+.mgrid { display: grid; grid-template-columns: repeat(2, 112px); gap: 6px; padding: 4px 8px; border-left: 3px solid var(--dim); border-right: 3px solid var(--dim); border-radius: 8px; }
+.cell { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.cell button { width: 44px; min-height: 44px; padding: 0; font-size: 1.2rem; }
+.cell output { flex: 1; text-align: center; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.squares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.square { margin: 0; display: grid; gap: 2px; justify-items: center; }
+.square svg { width: 100%; height: auto; background: #151a33; border-radius: 10px; }
+.square .axis { stroke: #3a4270; stroke-width: 1; }
+.square .unit { fill: none; stroke: var(--dim); stroke-width: 0.12; stroke-dasharray: 0.3 0.3; }
+.square .image { fill: rgba(94, 234, 212, 0.35); stroke: var(--good); stroke-width: 2.5; stroke-linejoin: round; }
+.square figcaption { display: grid; font-size: 0.85rem; color: var(--dim); }
+.square figcaption b { color: var(--ink); }
+.square .flat { color: var(--bad); font-weight: 700; }
 .note { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
 .lights { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lights li {

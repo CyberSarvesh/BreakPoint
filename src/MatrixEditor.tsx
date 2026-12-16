@@ -1,0 +1,93 @@
+import { ENTRY_MAX, type Mat, add, det, mul, setEntry, squareImage } from "./engine/matrix";
+
+const NAMES = ["row 1, column 1", "row 1, column 2", "row 2, column 1", "row 2, column 2"];
+
+function MatrixInput(props: { name: string; m: Mat; onChange: (m: Mat) => void }) {
+  const { name, m, onChange } = props;
+  return (
+    <div className="matrix" role="group" aria-label={`Matrix ${name}`}>
+      <div className="mname">{name}</div>
+      <div className="mgrid">
+        {m.map((v, i) => (
+          <div className="cell" key={i}>
+            <button
+              type="button"
+              aria-label={`Lower ${name} ${NAMES[i]}`}
+              disabled={v <= -ENTRY_MAX}
+              onClick={() => onChange(setEntry(m, i, v - 1))}
+            >
+              {"\u2212"}
+            </button>
+            <output aria-label={`${name} ${NAMES[i]}`}>{v}</output>
+            <button
+              type="button"
+              aria-label={`Raise ${name} ${NAMES[i]}`}
+              disabled={v >= ENTRY_MAX}
+              onClick={() => onChange(setEntry(m, i, v + 1))}
+            >
+              +
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const R = 5; // pictures show -5 to 5; bigger shapes are cut off at the edge
+
+/** What a matrix does to the unit square, drawn as a shape. */
+function Square(props: { label: string; m: Mat }) {
+  const { label, m } = props;
+  const pts = squareImage(m)
+    .map(([x, y]) => `${x},${y}`)
+    .join(" ");
+  const d = det(m);
+  return (
+    <figure className="square">
+      <svg
+        viewBox={`${-R - 1} ${-R - 1} ${2 * R + 2} ${2 * R + 2}`}
+        role="img"
+        aria-label={`${label} turns the unit square into a shape with area ${Math.abs(d)}`}
+      >
+        <g transform="scale(1,-1)">
+          <line className="axis" x1={-R} x2={R} y1={0} y2={0} vectorEffect="non-scaling-stroke" />
+          <line className="axis" x1={0} x2={0} y1={-R} y2={R} vectorEffect="non-scaling-stroke" />
+          <rect className="unit" x={0} y={0} width={1} height={1} />
+          <polygon className="image" points={pts} vectorEffect="non-scaling-stroke" />
+        </g>
+      </svg>
+      <figcaption>
+        <b>{label}</b>
+        <span className={d === 0 ? "flat" : ""}>{d === 0 ? "flat (det 0)" : `det ${d}`}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Two matrices with + and - buttons, and what each does to the unit square. */
+export function MatrixEditor(props: {
+  A: Mat;
+  B: Mat;
+  third: "product" | "sum";
+  onChange: (A: Mat, B: Mat) => void;
+}) {
+  const { A, B, third, onChange } = props;
+  return (
+    <div className="matrices">
+      <div className="inputs">
+        <MatrixInput name="A" m={A} onChange={(m) => onChange(m, B)} />
+        <MatrixInput name="B" m={B} onChange={(m) => onChange(A, m)} />
+      </div>
+      <div className="squares">
+        <Square label="A" m={A} />
+        <Square label="B" m={B} />
+        {third === "product" ? (
+          <Square label="AB" m={mul(A, B)} />
+        ) : (
+          <Square label="A + B" m={add(A, B)} />
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,7 +1,34 @@
 import { describe, expect, it } from "vitest";
 import type { Curve } from "./engine/curve";
 import { setHeight, setMode, setSlope } from "./engine/edit";
-import { LEVELS, type CurveLevel, levelById } from "./levels";
+import { type Mat, setEntry } from "./engine/matrix";
+import { LEVELS, type CurveLevel, type MatrixLevel, levelById } from "./levels";
+
+const matrixLevel = (id: number): MatrixLevel => {
+  const l = levelById(id);
+  if (l.kind !== "matrix" || l.id !== id) throw new Error(`level ${id} is not a matrix level`);
+  return l;
+};
+
+/** Winning moves for matrix levels, using only the + and - buttons. */
+const matrixWins: Record<number, (p: [Mat, Mat]) => [Mat, Mat]> = {
+  6: ([A, B]) => [setEntry(A, 3, 0), setEntry(B, 0, 0)],
+  7: ([A, B]) => [A, setEntry(setEntry(B, 0, -1), 3, -1)],
+};
+
+describe("matrix levels", () => {
+  for (const level of LEVELS) {
+    if (level.kind !== "matrix") continue;
+    it(`level ${level.id}: the start does not break the claim`, () => {
+      const [A, B] = level.start();
+      expect(level.check(A, B).broken).toBe(false);
+    });
+    it(`level ${level.id}: a reachable state breaks it`, () => {
+      const [A, B] = matrixWins[level.id](level.start());
+      expect(matrixLevel(level.id).check(A, B).broken).toBe(true);
+    });
+  }
+});
 
 const curveLevel = (id: number): CurveLevel => {
   const l = levelById(id);

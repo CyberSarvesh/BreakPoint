@@ -2,7 +2,15 @@ import "katex/dist/katex.min.css";
 import { useState } from "react";
 import { CurveEditor } from "./CurveEditor";
 import { LevelShell } from "./LevelShell";
-import { LEVELS, type CurveLevel, FIRST_LEVEL, type Level, levelById } from "./levels";
+import { MatrixEditor } from "./MatrixEditor";
+import {
+  type CurveLevel,
+  FIRST_LEVEL,
+  LEVELS,
+  type Level,
+  type MatrixLevel,
+  levelById,
+} from "./levels";
 import { loadDone, markDone, saveDone } from "./progress";
 
 type Nav = {
@@ -25,8 +33,26 @@ function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
   );
 }
 
+function MatrixScreen({ level, nav }: { level: MatrixLevel; nav: Nav }) {
+  const [pair, setPair] = useState(level.start);
+  return (
+    <LevelShell
+      level={level}
+      result={level.check(pair[0], pair[1])}
+      onReset={() => setPair(level.start())}
+      {...nav}
+    >
+      <MatrixEditor A={pair[0]} B={pair[1]} third={level.third} onChange={(a, b) => setPair([a, b])} />
+    </LevelShell>
+  );
+}
+
 function Screen({ level, nav }: { level: Level; nav: Nav }) {
-  return <CurveScreen level={level} nav={nav} />;
+  return level.kind === "curve" ? (
+    <CurveScreen level={level} nav={nav} />
+  ) : (
+    <MatrixScreen level={level} nav={nav} />
+  );
 }
 
 function LevelSelect(props: { done: number[]; onPick: (id: number) => void }) {

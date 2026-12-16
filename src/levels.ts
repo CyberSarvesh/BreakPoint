@@ -15,6 +15,7 @@ import {
   level4Start,
   level5Start,
 } from "./engine/curveLevels";
+import { type Mat, checkLevel6, checkLevel7, level6Start, level7Start } from "./engine/matrix";
 
 export const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
 const f = math("f");
@@ -47,7 +48,15 @@ export type CurveLevel = Base & {
   slopes: boolean;
 };
 
-export type Level = CurveLevel;
+export type MatrixLevel = Base & {
+  kind: "matrix";
+  start: () => [Mat, Mat];
+  check: (A: Mat, B: Mat) => LevelResult;
+  /** The third picture: what AB or A + B does to the unit square. */
+  third: "product" | "sum";
+};
+
+export type Level = CurveLevel | MatrixLevel;
 
 /** The level a new player opens first. */
 export const FIRST_LEVEL = 2;
@@ -146,6 +155,44 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${f} is continuous, differentiable on ${math("(-3,3)")} and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
       reason: "With no corners, a curve that ends at its starting height must turn around, and the slope is 0 there.",
+    },
+  },
+  {
+    id: 6,
+    name: "Zero product",
+    kind: "matrix",
+    claim: `If ${math("AB=0")}, then ${math("A=0")} or ${math("B=0")}.`,
+    hint: "This claim is false. Make two matrices that are not 0 multiply to 0.",
+    start: level6Start,
+    check: checkLevel6,
+    third: "product",
+    repair: {
+      options: [
+        `${math("A")} is invertible (then ${math("B=0")})`,
+        `${math("A")} and ${math("B")} are symmetric`,
+        `${math("A")} is not equal to ${math("B")}`,
+      ],
+      repaired: `If ${math("AB=0")} and ${math("A")} is invertible, then ${math("B=0")}.`,
+      reason: "Multiply both sides of AB = 0 by the inverse of A, and only B = 0 is left.",
+    },
+  },
+  {
+    id: 7,
+    name: "Invertible sum",
+    kind: "matrix",
+    claim: `If ${math("A")} and ${math("B")} are invertible, then so is ${math("A+B")}.`,
+    hint: "This claim is false. Make A + B flatten the square.",
+    start: level7Start,
+    check: checkLevel7,
+    third: "sum",
+    repair: {
+      options: [
+        `${math("A")} and ${math("B")} are symmetric positive definite`,
+        `${math("A")} and ${math("B")} are symmetric`,
+        `${math(String.raw`\det A > 0`)} and ${math(String.raw`\det B > 0`)}`,
+      ],
+      repaired: `If ${math("A")} and ${math("B")} are symmetric positive definite, then ${math("A+B")} is invertible.`,
+      reason: "A + B is positive definite too, because two positive numbers add to a positive number, so it never sends a nonzero vector to 0.",
     },
   },
 ];
