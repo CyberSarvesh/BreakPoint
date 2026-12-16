@@ -91,6 +91,8 @@ button.primary { margin-top: 12px; background: var(--accent); border-color: var(
 .high-line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.6; }
 .high-arrow { fill: var(--ink); }
 .high-text { fill: var(--ink); font-size: 12px; font-weight: 700; }
+.tan-left { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 5; }
+.tan-right { stroke: var(--ink); stroke-width: 2; }
 .ibox { fill: #151a33; stroke: #3a4270; }
 .ivalue { fill: var(--ink); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ghost { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 5 5; opacity: 0.45; pointer-events: none; }

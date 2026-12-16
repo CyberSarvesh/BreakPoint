@@ -84,6 +84,12 @@ export function besideC(curve: Curve): { left: Side; right: Side } {
   return { left, right };
 }
 
+/** The height of f at c and the slope of the curve just left and just right of c. */
+export function tangentsAtC(curve: Curve): { y: number; left: number; right: number } {
+  const k = curve.knots[cIndex(curve)];
+  return { y: k.y, left: k.leftSlope, right: k.rightSlope };
+}
+
 export function isSmoothAtC(curve: Curve): boolean {
   const k = curve.knots[cIndex(curve)];
   return k.leftSlope === k.rightSlope;

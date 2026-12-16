@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Geo } from "./CurveEditor";
-import { evalF } from "./engine/curve";
+import { evalF, tangentsAtC } from "./engine/curve";
 import { highestPoint, integral, slopeZeros } from "./engine/curveLevels";
 
 /** Extra drawing for a curve level. Drawn with pointer events off. */
@@ -110,7 +110,39 @@ function HighestMark(g: Geo) {
   );
 }
 
+const TANGENT_LEN = 1.4; // curve units each side of c
+
+const slopeWords = (side: string, m: number) => `${side} slope ${m < 0 ? MINUS : ""}${Math.abs(m)}`;
+
+/**
+ * Level 3: the tangent on each side of c. The left one is dashed and the right
+ * one is solid, and the two slopes are written out, so a corner can be told
+ * from a smooth point without colour.
+ */
+function TangentLines(g: Geo) {
+  const t = tangentsAtC(g.curve);
+  const cx = g.x(0);
+  const cy = g.y(t.y);
+  const reach = TANGENT_LEN * (g.x(1) - g.x(0));
+  const unit = g.y(0) - g.y(1); // plot units per 1.0 of y
+  return (
+    <g className="overlay" aria-hidden="true">
+      <line className="tan-left" x1={cx - reach} y1={cy + t.left * TANGENT_LEN * unit} x2={cx} y2={cy} />
+      <line className="tan-right" x1={cx} y1={cy} x2={cx + reach} y2={cy - t.right * TANGENT_LEN * unit} />
+      <rect x={8} y={g.height - 30} width={118} height={24} rx={8} className="ibox" />
+      <text x={16} y={g.height - 13} className="ivalue">
+        {slopeWords("left", t.left)}
+      </text>
+      <rect x={g.width - 126} y={g.height - 30} width={118} height={24} rx={8} className="ibox" />
+      <text x={g.width - 118} y={g.height - 13} className="ivalue">
+        {slopeWords("right", t.right)}
+      </text>
+    </g>
+  );
+}
+
 export const overlays: Record<number, Overlay> = {
+  3: { over: TangentLines },
   1: { over: HighestMark },
   4: { under: AreaShading },
   5: { over: ZeroMarks },

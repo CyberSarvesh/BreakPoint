@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { CurveEditor } from "./CurveEditor";
 import { level1Start, level4Start, level5Start } from "./engine/curveLevels";
+import { level3Start } from "./engine/curve";
 import { setHeight, setMode, setSlope } from "./engine/edit";
 import { integralText, overlays } from "./overlays";
 
@@ -84,5 +85,33 @@ describe("level 1 highest mark", () => {
     const html = drawOne(c);
     expect(html).toContain('y1="10" y2="10"');
     expect(html).toContain('<text class="high-text" x="326" y="52" text-anchor="middle">highest</text>');
+  });
+});
+
+const drawThree = (curve = level3Start()) =>
+  renderToStaticMarkup(
+    createElement(CurveEditor, { curve, onChange: () => {}, over: overlays[3].over, slopes: true }),
+  );
+
+describe("level 3 tangents", () => {
+  it("draws two flat tangents through c on the smooth start, and writes both slopes", () => {
+    const html = drawThree();
+    // c is at plot x 180, y 130. Each tangent reaches 1.4 units = 70.
+    expect(html).toContain('<line class="tan-left" x1="110" y1="130" x2="180" y2="130"></line>');
+    expect(html).toContain('<line class="tan-right" x1="180" y1="130" x2="250" y2="130"></line>');
+    expect(html).toContain("left slope 0");
+    expect(html).toContain("right slope 0");
+  });
+  it("tilts each side by its own slope at a corner", () => {
+    let c = setMode(level3Start(), 3, "corner");
+    c = setSlope(setSlope(c, 3, "left", -1), 3, "right", 1);
+    const html = drawThree(c);
+    // Left slope -1: going left from c the curve rises, so the left end is higher (y smaller)... 
+    // y = cy + slope * 1.4 * 40 = 130 - 56 = 74.
+    expect(html).toContain('x1="110" y1="74" x2="180" y2="130"');
+    // Right slope 1: the right end is higher: 130 - 56 = 74.
+    expect(html).toContain('x1="180" y1="130" x2="250" y2="74"');
+    expect(html).toContain("left slope \u22121");
+    expect(html).toContain("right slope 1");
   });
 });
