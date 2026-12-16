@@ -101,6 +101,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .options { display: grid; gap: 8px; }
 .option { text-align: left; width: 100%; line-height: 1.4; }
 .option[aria-disabled="true"] { opacity: 0.5; text-decoration: line-through; cursor: default; }
+.choice { display: grid; gap: 4px; }
+.why { margin: 0 0 4px; padding: 6px 10px; border-left: 3px solid var(--bad); color: var(--dim); font-size: 0.95rem; }
+.why b { color: var(--bad); }
 .try { margin: 10px 0 0; color: var(--bad); font-weight: 600; }
 .repaired { margin: 6px 0; font-size: 1.1rem; }
 .reason { margin: 0; color: var(--dim); }

@@ -29,6 +29,8 @@ export type Repair = {
   repaired: string;
   /** One sentence on why the fix works. */
   reason: string;
+  /** Why options 1 and 2 do not fix it, as HTML. */
+  whyNot: [string, string];
 };
 
 type Base = {
@@ -86,6 +88,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${f} is concave and has a strict local max at ${c}, then ${math("f(c)")} is the highest value of ${f}.`,
       reason: "A concave curve cannot climb again after it turns down, so a local peak is the top.",
+      whyNot: [
+        "A smooth curve can dip and then climb above its local peak.",
+        "The curve is already continuous, and it can still climb higher.",
+      ],
     },
   },
   {
@@ -105,6 +111,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${math("f'(c)=0")} and ${math("f'")} changes sign at ${c}, then ${c} is a local max or min.`,
       reason: "If the slope changes sign at c, the curve turns around there, so c is a peak or a valley.",
+      whyNot: [
+        `${math("x^3")} is differentiable everywhere, yet ${math("0")} is neither max nor min.`,
+        `${math("x^3")} has a continuous derivative, yet ${math("0")} is neither max nor min.`,
+      ],
     },
   },
   {
@@ -124,6 +134,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${f} is differentiable at ${c}, then ${f} is continuous at ${c}.`,
       reason: "A curve with a slope at c has no gap or jump at c.",
+      whyNot: [
+        `${math("|x|")} is continuous everywhere and has a corner at ${math("0")}.`,
+        `${math("|x|")} has ${math("f(0)=0")} and still has a corner there.`,
+      ],
     },
   },
   {
@@ -143,6 +157,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${math(String.raw`f \ge 0`)} and ${math(String.raw`\int_{-3}^{3} f(x)\,dx = 0`)}, then ${math("f(x)=0")} for every ${math("x")}.`,
       reason: "A continuous curve that is above 0 anywhere has some area, so area 0 forces it flat.",
+      whyNot: [
+        `${math("f(x)=x")} has integral 0 on ${math("[-3,3]")} and is not 0.`,
+        `${math("x^3-9x")} is 0 at both ends, has integral 0 and is not 0.`,
+      ],
     },
   },
   {
@@ -162,6 +180,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${f} is continuous, differentiable on ${math("(-3,3)")} and ${math("f(-3)=f(3)")}, then ${math("f'(x)=0")} for some ${math("x")} in ${math("(-3,3)")}.`,
       reason: "With no corners, a curve that ends at its starting height must turn around, and the slope is 0 there.",
+      whyNot: [
+        `The tent ${math("3-|x|")} is continuous and its slope is never 0.`,
+        `The tent ${math("3-|x|")} is 0 at both ends and its slope is never 0.`,
+      ],
     },
   },
   {
@@ -181,6 +203,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${math("AB=0")} and ${math("A")} is invertible, then ${math("B=0")}.`,
       reason: "Multiply AB = 0 on the left by the inverse of A, and you get B = 0.",
+      whyNot: [
+        `${math("\\mathrm{diag}(1,0)")} and ${math("\\mathrm{diag}(0,1)")} are symmetric and multiply to 0.`,
+        `${math("\\mathrm{diag}(1,0)")} and ${math("\\mathrm{diag}(0,1)")} are different and multiply to 0.`,
+      ],
     },
   },
   {
@@ -200,6 +226,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${math("A")} and ${math("B")} are symmetric positive definite, then ${math("A+B")} is invertible.`,
       reason: "For every nonzero vector x, x\u1d40(A + B)x adds two positive numbers, so (A + B)x cannot be 0.",
+      whyNot: [
+        `${math("I")} and ${math("-I")} are symmetric, but their sum is 0.`,
+        `${math("I")} and ${math("-I")} both have determinant 1, but their sum is 0.`,
+      ],
     },
   },
   {
@@ -218,6 +248,10 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If the series ${math(String.raw`\sum a_n`)} converges, then ${math(String.raw`a_n \to 0`)}.`,
       reason: "When the sums settle on one number, each new term is the tiny gap between two sums that are almost equal.",
+      whyNot: [
+        `${math("1/n")} is positive and goes to 0, but its sum grows forever.`,
+        `${math("1/n")} decreases to 0, but its sum grows forever.`,
+      ],
     },
   },
 ];

@@ -132,6 +132,7 @@ test("a wrong repair option is crossed out and the right one still works", async
   const wrong = options.filter({ hasNotText: "changes sign" }).first();
   await wrong.click();
   await expect(wrong).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator(".why")).toContainText("Why not");
   await expect(page.getByRole("status")).toContainText("Try another");
   await right.click();
   await expect(page.getByRole("region", { name: "Repaired theorem" })).toBeFocused();

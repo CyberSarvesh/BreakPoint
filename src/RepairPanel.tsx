@@ -54,14 +54,22 @@ export function RepairPanel(props: {
       <p className="ask">Which fix makes it true?</p>
       <div className="options">
         {order.map((i) => (
-          <button
-            key={i}
-            type="button"
-            className="option"
-            aria-disabled={wrong.includes(i)}
-            onClick={() => pick(i)}
-            dangerouslySetInnerHTML={{ __html: repair.options[i] }}
-          />
+          <div key={i} className="choice">
+            <button
+              type="button"
+              className="option"
+              aria-disabled={wrong.includes(i)}
+              aria-describedby={wrong.includes(i) ? `why-${i}` : undefined}
+              onClick={() => pick(i)}
+              dangerouslySetInnerHTML={{ __html: repair.options[i] }}
+            />
+            {wrong.includes(i) && (
+              <p className="why" id={`why-${i}`}>
+                <b>Why not: </b>
+                <span dangerouslySetInnerHTML={{ __html: repair.whyNot[i - 1] }} />
+              </p>
+            )}
+          </div>
         ))}
       </div>
       {wrong.length > 0 && (
