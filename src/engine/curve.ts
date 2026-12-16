@@ -9,7 +9,8 @@ export type Knot = {
 export type Curve = { x0: number; knots: Knot[] };
 
 export type Light = { id: string; label: string; ok: boolean };
-export type LevelResult = { lights: Light[]; broken: boolean };
+/** `note` is an optional line shown under the lights. */
+export type LevelResult = { lights: Light[]; broken: boolean; note?: string };
 
 /** Sign of f(x) - f(c) just beside c. */
 export type Side = -1 | 0 | 1;
