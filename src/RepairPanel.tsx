@@ -3,8 +3,12 @@ import type { Repair } from "./levels";
 import { shuffled } from "./repair";
 
 /** "Repair the theorem": pick the missing condition from three options. */
-export function RepairPanel(props: { repair: Repair; onRepaired: () => void }) {
-  const { repair, onRepaired } = props;
+export function RepairPanel(props: {
+  repair: Repair;
+  onRepaired: () => void;
+  onNext?: () => void;
+}) {
+  const { repair, onRepaired, onNext } = props;
   // Option 0 is the right one; shuffle once so it moves around.
   const [order] = useState(() => shuffled([0, 1, 2]));
   const [wrong, setWrong] = useState<number[]>([]);
@@ -30,6 +34,11 @@ export function RepairPanel(props: { repair: Repair; onRepaired: () => void }) {
         <h2>Repaired theorem</h2>
         <p className="repaired" dangerouslySetInnerHTML={{ __html: repair.repaired }} />
         <p className="reason">{repair.reason}</p>
+        {onNext && (
+          <button type="button" className="primary" onClick={onNext}>
+            Next level
+          </button>
+        )}
       </section>
     );
   }

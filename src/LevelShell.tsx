@@ -27,9 +27,13 @@ export function LevelShell(props: {
   level: Level;
   result: LevelResult;
   onReset: () => void;
+  onMenu: () => void;
+  onRepaired: () => void;
+  /** Open the next level; absent on the last one. */
+  onNext?: () => void;
   children: ReactNode;
 }) {
-  const { level, result, onReset, children } = props;
+  const { level, result, onReset, onMenu, onRepaired, onNext, children } = props;
   const status =
     result.lights.map((l) => `${l.label}: ${l.ok ? "yes" : "no"}`).join(". ") +
     (result.broken ? ". Claim broken!" : "");
@@ -42,7 +46,12 @@ export function LevelShell(props: {
 
   return (
     <main>
-      <h1>BREAKPOINT</h1>
+      <header className="top">
+        <button type="button" className="menu" onClick={onMenu}>
+          Levels
+        </button>
+        <h1>BREAKPOINT</h1>
+      </header>
       <Claim html={level.claim} broken={result.broken} />
       <p className={result.broken ? "badge" : "badge hidden"}>Claim broken</p>
       <p className="hint">{level.hint}</p>
@@ -63,7 +72,15 @@ export function LevelShell(props: {
       {result.note && <p className="note">{result.note}</p>}
 
       {(result.broken || repaired) && (
-        <RepairPanel key={round} repair={level.repair} onRepaired={() => setRepaired(true)} />
+        <RepairPanel
+          key={round}
+          repair={level.repair}
+          onNext={onNext}
+          onRepaired={() => {
+            setRepaired(true);
+            onRepaired();
+          }}
+        />
       )}
 
       <button

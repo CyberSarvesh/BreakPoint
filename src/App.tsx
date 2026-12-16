@@ -2,19 +2,57 @@ import "katex/dist/katex.min.css";
 import { useState } from "react";
 import { CurveEditor } from "./CurveEditor";
 import { LevelShell } from "./LevelShell";
-import { type CurveLevel, FIRST_LEVEL, type Level, levelById } from "./levels";
+import { LEVELS, type CurveLevel, FIRST_LEVEL, type Level, levelById } from "./levels";
+import { loadDone, markDone, saveDone } from "./progress";
 
-function CurveScreen({ level }: { level: CurveLevel }) {
+type Nav = {
+  onMenu: () => void;
+  onRepaired: () => void;
+  onNext?: () => void;
+};
+
+function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
   const [curve, setCurve] = useState(level.start);
   return (
-    <LevelShell level={level} result={level.check(curve)} onReset={() => setCurve(level.start())}>
+    <LevelShell
+      level={level}
+      result={level.check(curve)}
+      onReset={() => setCurve(level.start())}
+      {...nav}
+    >
       <CurveEditor curve={curve} onChange={setCurve} slopes={level.slopes} />
     </LevelShell>
   );
 }
 
-function Screen({ level }: { level: Level }) {
-  return <CurveScreen level={level} />;
+function Screen({ level, nav }: { level: Level; nav: Nav }) {
+  return <CurveScreen level={level} nav={nav} />;
+}
+
+function LevelSelect(props: { done: number[]; onPick: (id: number) => void }) {
+  const { done, onPick } = props;
+  return (
+    <main>
+      <h1>BREAKPOINT</h1>
+      <h2 className="pick">Pick a claim to break</h2>
+      <p className="hint">
+        {done.length} of {LEVELS.length} repaired
+      </p>
+      <ul className="levels">
+        {LEVELS.map((l) => (
+          <li key={l.id}>
+            <button type="button" className="card" onClick={() => onPick(l.id)}>
+              <span className="num">{l.id}</span>
+              <span className="name">{l.name}</span>
+              <span className={done.includes(l.id) ? "tag done" : "tag"}>
+                {done.includes(l.id) ? "\u2713 Repaired" : "Not yet"}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
+  );
 }
 
 /** Open on level 2 (the hook), or on the level named in the URL, e.g. #3. */
@@ -27,7 +65,22 @@ function idFromHash(): number {
 }
 
 export function App() {
-  const [id] = useState(idFromHash);
+  /** The open level, or null for the level list. */
+  const [id, setId] = useState<number | null>(idFromHash);
+  const [done, setDone] = useState(loadDone);
+
+  if (id === null) return <LevelSelect done={done} onPick={setId} />;
+
   const level = levelById(id);
-  return <Screen key={level.id} level={level} />;
+  const next = LEVELS[LEVELS.findIndex((l) => l.id === level.id) + 1];
+  const nav: Nav = {
+    onMenu: () => setId(null),
+    onRepaired: () => {
+      const d = markDone(done, level.id);
+      setDone(d);
+      saveDone(d);
+    },
+    onNext: next ? () => setId(next.id) : undefined,
+  };
+  return <Screen key={level.id} level={level} nav={nav} />;
 }
