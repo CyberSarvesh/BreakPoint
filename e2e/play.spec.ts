@@ -1,0 +1,187 @@
+import { type Page, expect, test } from "@playwright/test";
+
+// Plot geometry, in the plot's own units (see src/CurveEditor.tsx).
+const ZERO_Y = 130;
+const UNIT = 40;
+const X_LEFT = 30;
+const X_STEP = 50;
+const HANDLE_DX = 30;
+
+/** Where a point of the plot is on the screen, in pixels. */
+async function plotPoint(page: Page, sx: number, sy: number) {
+  const box = (await page.locator("svg.plot").first().boundingBox())!;
+  const scale = box.width / 360;
+  return { x: box.x + sx * scale, y: box.y + sy * scale, scale };
+}
+
+const knotX = (i: number) => X_LEFT + i * X_STEP;
+const knotY = (y: number) => ZERO_Y - y * UNIT;
+
+/** Distance of the plot from the top of the page (not of the window). */
+const plotTop = (page: Page) =>
+  page.evaluate(() => {
+    const r = document.querySelector("svg.plot")!.getBoundingClientRect();
+    return Math.round((r.top + window.scrollY) * 10) / 10;
+  });
+const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
+
+/**
+ * Press on one spot of the plot, drag to another with the real mouse, and
+ * check on the way that nothing above the plot moves and the page stays put.
+ * Releases the mouse at the end.
+ */
+async function drag(page: Page, from: [number, number], to: [number, number]) {
+  const top = await plotTop(page);
+  const scrolled = await scrollY(page);
+  const a = await plotPoint(page, ...from);
+  const b = await plotPoint(page, ...to);
+  await page.mouse.move(a.x, a.y);
+  await page.mouse.down();
+  await page.mouse.move(b.x, b.y, { steps: 10 });
+  // The pointer is still down here.
+  expect(await plotTop(page)).toBe(top);
+  expect(await scrollY(page), "the page scrolled while the pointer was down").toBe(scrolled);
+  await page.mouse.up();
+  expect(await plotTop(page)).toBe(top);
+}
+
+const dragKnot = (page: Page, i: number, y0: number, y1: number) =>
+  drag(page, [knotX(i), knotY(y0)], [knotX(i), knotY(y1)]);
+
+async function expectBroken(page: Page) {
+  await expect(page.locator(".badge")).not.toHaveClass(/hidden/);
+  // The claim stays in one element when it is not broken, and has shards when it is.
+  await expect(page.locator(".claim.broken")).toHaveCount(1);
+}
+
+/** Pick options until the repaired theorem shows. Wrong picks are allowed. */
+async function repair(page: Page) {
+  await expect(page.getByRole("region", { name: "Repair the theorem" })).toBeVisible();
+  const done = page.getByRole("region", { name: "Repaired theorem" });
+  const options = page.locator(".option");
+  for (let k = 0; k < 3 && !(await done.isVisible()); k++) {
+    await options.nth(k).click();
+  }
+  await expect(done).toBeVisible();
+  await expect(done.locator(".reason")).not.toBeEmpty();
+}
+
+/** What a player does on each level to break its claim. */
+const breakLevel: Record<number, (page: Page) => Promise<void>> = {
+  1: (page) => dragKnot(page, 6, 0, 3),
+  2: (page) => dragKnot(page, 2, 1, -1),
+  3: async (page) => {
+    await page.getByRole("button", { name: "Corner" }).click();
+    // Pull the left slope handle of the point at c down: left slope becomes 1.
+    await drag(page, [knotX(3) - HANDLE_DX, knotY(0.0)], [knotX(3) - HANDLE_DX, knotY(0.0) + 24]);
+  },
+  4: (page) => dragKnot(page, 3, 2, -2),
+  5: async (page) => {
+    await page.getByRole("button", { name: "Corner" }).click();
+    const y = knotY(3);
+    await drag(page, [knotX(3) - HANDLE_DX, y], [knotX(3) - HANDLE_DX, y + 24]); // left slope 1
+    await drag(page, [knotX(3) + HANDLE_DX, y], [knotX(3) + HANDLE_DX, y + 24]); // right slope -1
+  },
+  6: async (page) => {
+    await page.getByRole("button", { name: "Lower A row 2, column 2" }).click();
+    await page.getByRole("button", { name: "Lower B row 1, column 1" }).click();
+  },
+  7: async (page) => {
+    const lower = (name: string) => page.getByRole("button", { name });
+    await lower("Lower B row 1, column 1").click();
+    await lower("Lower B row 1, column 1").click();
+    await lower("Lower B row 2, column 2").click();
+    await lower("Lower B row 2, column 2").click();
+  },
+  8: async (page) => {
+    await page.getByLabel("p, the power of n").fill("1");
+  },
+};
+
+test("breaks and repairs every level, one after the other", async ({ page }) => {
+  await page.goto("/#1");
+  for (let id = 1; id <= 8; id++) {
+    await expect(page.locator(".badge")).toHaveClass(/hidden/);
+    await expect(page.locator(".claim")).toHaveCount(1);
+    await breakLevel[id](page);
+    await expectBroken(page);
+    await repair(page);
+    if (id < 8) {
+      await page.getByRole("button", { name: "Next level" }).click();
+      // Focus follows the new screen.
+      await expect(page.locator("main")).toBeFocused();
+    }
+  }
+  await page.getByRole("button", { name: "Levels" }).click();
+  await expect(page.locator("main")).toBeFocused();
+  await expect(page.locator(".tag.done")).toHaveCount(8);
+
+  // Progress is saved.
+  await page.reload();
+  await page.getByRole("button", { name: "Levels" }).click();
+  await expect(page.locator(".tag.done")).toHaveCount(8);
+});
+
+test("a wrong repair option is crossed out and the right one still works", async ({ page }) => {
+  await page.goto("/#2");
+  await dragKnot(page, 2, 1, -1);
+  await expectBroken(page);
+  const options = page.locator(".option");
+  await expect(options).toHaveCount(3);
+  const right = options.filter({ hasText: "changes sign" });
+  const wrong = options.filter({ hasNotText: "changes sign" }).first();
+  await wrong.click();
+  await expect(wrong).toHaveAttribute("aria-disabled", "true");
+  await expect(page.getByRole("status")).toContainText("Try another");
+  await right.click();
+  await expect(page.getByRole("region", { name: "Repaired theorem" })).toBeFocused();
+});
+
+test("the start of every level does not break its claim", async ({ page }) => {
+  for (let id = 1; id <= 8; id++) {
+    await page.goto(`/?level=${id}#${id}`);
+    await expect(page.locator(".badge")).toHaveClass(/hidden/);
+    await expect(page.locator(".repair")).toHaveCount(0);
+  }
+});
+
+test("level 2 works from the keyboard", async ({ page }) => {
+  await page.goto("/#2");
+  const knot = page.getByRole("slider", { name: "Point at x = -1" });
+  await knot.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
+  await expectBroken(page);
+  await expect(knot).toHaveAttribute("aria-valuenow", "-0.5");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+  test("a finger drag breaks level 2 without moving or scrolling the page", async ({ page }) => {
+    await page.goto("/#2");
+    const cdp = await page.context().newCDPSession(page);
+    const top = await plotTop(page);
+    const a = await plotPoint(page, knotX(2), knotY(1));
+    const b = await plotPoint(page, knotX(2), knotY(-1));
+
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: a.x, y: a.y }],
+    });
+    for (let s = 1; s <= 10; s++) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: a.x + ((b.x - a.x) * s) / 10, y: a.y + ((b.y - a.y) * s) / 10 }],
+      });
+    }
+    // Finger still down.
+    expect(await plotTop(page)).toBe(top);
+    expect(await scrollY(page)).toBe(0);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+    await expectBroken(page);
+    expect(await plotTop(page)).toBe(top);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await page.locator(".option").first().tap();
+  });
+});
