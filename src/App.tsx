@@ -8,7 +8,7 @@ function CurveScreen({ level }: { level: CurveLevel }) {
   const [curve, setCurve] = useState(level.start);
   return (
     <LevelShell level={level} result={level.check(curve)} onReset={() => setCurve(level.start())}>
-      <CurveEditor curve={curve} onChange={setCurve} />
+      <CurveEditor curve={curve} onChange={setCurve} slopes={level.slopes} />
     </LevelShell>
   );
 }

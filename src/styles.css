@@ -65,6 +65,17 @@ h1 { font-size: 0.8rem; letter-spacing: 0.3em; color: var(--dim); margin: 0 0 12
 .at-c .dot { fill: var(--accent); }
 .knot:hover .dot { stroke: var(--accent); }
 .knot:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.knot.selected .dot { stroke: var(--accent); }
+.handle { cursor: grab; outline: none; }
+.stem { stroke: var(--accent); stroke-width: 2; }
+.hdot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.handle:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+.modes { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; flex-wrap: wrap; }
+.modes-label { color: var(--dim); margin-right: 4px; }
+.modes button { padding: 8px 16px; }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a1400; }
+button:disabled { opacity: 0.4; cursor: default; }
+.note { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
 .lights { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lights li {
   display: flex; align-items: center; gap: 10px;
