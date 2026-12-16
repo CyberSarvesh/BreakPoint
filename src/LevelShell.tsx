@@ -6,7 +6,14 @@ import type { Level } from "./levels";
 /** How long the lights must stay the same before a screen reader hears them. */
 export const ANNOUNCE_DELAY_MS = 300;
 
-function Claim({ html, broken }: { html: string; broken: boolean }) {
+/** How many pieces the claim breaks into. Their shapes are in styles.css. */
+export const PIECES = 6;
+
+/**
+ * The claim. When broken it is drawn as flying pieces (hidden from screen
+ * readers) plus one whole, struck-through copy that fades in as they fall.
+ */
+export function Claim({ html, broken }: { html: string; broken: boolean }) {
   if (!broken) {
     return (
       <div className="claim">
@@ -16,11 +23,14 @@ function Claim({ html, broken }: { html: string; broken: boolean }) {
   }
   return (
     <div className="claim broken">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className={`shard s${i}`} aria-hidden={i === 0 ? undefined : true}>
+      {Array.from({ length: PIECES }, (_, i) => (
+        <div key={i} className={`shard p${i}`} aria-hidden="true">
           <span dangerouslySetInnerHTML={{ __html: html }} />
         </div>
       ))}
+      <div className="settled">
+        <span dangerouslySetInnerHTML={{ __html: html }} />
+      </div>
     </div>
   );
 }
