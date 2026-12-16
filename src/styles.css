@@ -152,6 +152,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .switch { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--panel); border: 2px solid #3a4270; text-align: left; cursor: pointer; }
 .switch input { width: 24px; height: 24px; accent-color: var(--accent); }
 .sums { touch-action: auto; }
+.seriesplots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.bar { fill: var(--accent); }
+.bar.neg { fill: var(--bad); }
 .note { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
 .lights { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lights li {

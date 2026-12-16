@@ -35,10 +35,19 @@ export function checkLevel8(p: number, alt: boolean): LevelResult {
 export function partialSums(p: number, alt: boolean, n: number): number[] {
   const out: number[] = [];
   let sum = 0;
-  for (let k = 1; k <= n; k++) {
-    const term = 1 / k ** p;
-    sum += alt && k % 2 === 0 ? -term : term;
+  for (const term of terms(p, alt, n)) {
+    sum += term;
     out.push(sum);
+  }
+  return out;
+}
+
+/** The first `n` terms, with signs. The first term is always 1. */
+export function terms(p: number, alt: boolean, n: number): number[] {
+  const out: number[] = [];
+  for (let k = 1; k <= n; k++) {
+    const size = 1 / k ** p;
+    out.push(alt && k % 2 === 0 ? -size : size);
   }
   return out;
 }
