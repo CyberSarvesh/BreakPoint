@@ -113,6 +113,14 @@ button:disabled { opacity: 0.4; cursor: default; }
 .square figcaption { display: grid; font-size: 0.85rem; color: var(--dim); }
 .square figcaption b { color: var(--ink); }
 .square .flat { color: var(--bad); font-weight: 700; }
+.series { display: grid; gap: 10px; }
+.formula { margin: 0; font-size: 1.2rem; }
+.slider { display: grid; gap: 4px; text-align: left; font-weight: 600; }
+.slider output { color: var(--accent); }
+.slider input { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.switch { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--panel); border: 2px solid #3a4270; text-align: left; cursor: pointer; }
+.switch input { width: 24px; height: 24px; accent-color: var(--accent); }
+.sums { touch-action: auto; }
 .note { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
 .lights { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .lights li {

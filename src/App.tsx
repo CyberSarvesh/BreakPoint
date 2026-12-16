@@ -9,8 +9,10 @@ import {
   LEVELS,
   type Level,
   type MatrixLevel,
+  type SeriesLevel,
   levelById,
 } from "./levels";
+import { SeriesEditor } from "./SeriesEditor";
 import { loadDone, markDone, saveDone } from "./progress";
 
 type Nav = {
@@ -47,12 +49,24 @@ function MatrixScreen({ level, nav }: { level: MatrixLevel; nav: Nav }) {
   );
 }
 
-function Screen({ level, nav }: { level: Level; nav: Nav }) {
-  return level.kind === "curve" ? (
-    <CurveScreen level={level} nav={nav} />
-  ) : (
-    <MatrixScreen level={level} nav={nav} />
+function SeriesScreen({ level, nav }: { level: SeriesLevel; nav: Nav }) {
+  const [state, setState] = useState(level.start);
+  return (
+    <LevelShell
+      level={level}
+      result={level.check(state)}
+      onReset={() => setState(level.start())}
+      {...nav}
+    >
+      <SeriesEditor state={state} onChange={setState} />
+    </LevelShell>
   );
+}
+
+function Screen({ level, nav }: { level: Level; nav: Nav }) {
+  if (level.kind === "curve") return <CurveScreen level={level} nav={nav} />;
+  if (level.kind === "matrix") return <MatrixScreen level={level} nav={nav} />;
+  return <SeriesScreen level={level} nav={nav} />;
 }
 
 function LevelSelect(props: { done: number[]; onPick: (id: number) => void }) {

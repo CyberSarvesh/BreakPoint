@@ -16,6 +16,18 @@ const matrixWins: Record<number, (p: [Mat, Mat]) => [Mat, Mat]> = {
   7: ([A, B]) => [A, setEntry(setEntry(B, 0, -1), 3, -1)],
 };
 
+describe("series level", () => {
+  for (const level of LEVELS) {
+    if (level.kind !== "series") continue;
+    it(`level ${level.id}: the start does not break the claim`, () => {
+      expect(level.check(level.start()).broken).toBe(false);
+    });
+    it(`level ${level.id}: moving the p slider breaks it`, () => {
+      expect(level.check({ ...level.start(), p: 1 }).broken).toBe(true);
+    });
+  }
+});
+
 describe("matrix levels", () => {
   for (const level of LEVELS) {
     if (level.kind !== "matrix") continue;

@@ -15,6 +15,7 @@ import {
   level4Start,
   level5Start,
 } from "./engine/curveLevels";
+import { type SeriesState, checkLevel8, level8Start } from "./engine/series";
 import { type Mat, checkLevel6, checkLevel7, level6Start, level7Start } from "./engine/matrix";
 
 export const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
@@ -56,7 +57,13 @@ export type MatrixLevel = Base & {
   third: "product" | "sum";
 };
 
-export type Level = CurveLevel | MatrixLevel;
+export type SeriesLevel = Base & {
+  kind: "series";
+  start: () => SeriesState;
+  check: (s: SeriesState) => LevelResult;
+};
+
+export type Level = CurveLevel | MatrixLevel | SeriesLevel;
 
 /** The level a new player opens first. */
 export const FIRST_LEVEL = 2;
@@ -193,6 +200,24 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If ${math("A")} and ${math("B")} are symmetric positive definite, then ${math("A+B")} is invertible.`,
       reason: "A + B is positive definite too, because two positive numbers add to a positive number, so it never sends a nonzero vector to 0.",
+    },
+  },
+  {
+    id: 8,
+    name: "Series",
+    kind: "series",
+    claim: `If the terms ${math("a_n")} go to 0, then the series ${math(String.raw`\sum a_n`)} converges.`,
+    hint: "This claim is false. Shrink the terms but keep the sum growing.",
+    start: level8Start,
+    check: (s) => checkLevel8(s.p, s.alt),
+    repair: {
+      options: [
+        "Reverse it: if the series converges, the terms go to 0",
+        "All the terms are positive",
+        "The terms are decreasing",
+      ],
+      repaired: `If the series ${math(String.raw`\sum a_n`)} converges, then ${math(String.raw`a_n \to 0`)}.`,
+      reason: "When the sums settle on one number, each new term is the tiny gap between two sums that are almost equal.",
     },
   },
 ];
