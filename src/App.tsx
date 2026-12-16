@@ -5,7 +5,6 @@ import { LevelShell } from "./LevelShell";
 import { MatrixEditor } from "./MatrixEditor";
 import {
   type CurveLevel,
-  FIRST_LEVEL,
   LEVELS,
   type Level,
   type MatrixLevel,
@@ -13,6 +12,7 @@ import {
   levelById,
 } from "./levels";
 import { overlays } from "./overlays";
+import { hashFor, parseHash } from "./route";
 import { SeriesEditor } from "./SeriesEditor";
 import { loadDone, markDone, saveDone } from "./progress";
 
@@ -110,24 +110,41 @@ function LevelSelect(props: { done: number[]; onPick: (id: number) => void; focu
   );
 }
 
-/** Open on level 2 (the hook), or on the level named in the URL, e.g. #3. */
-function idFromHash(): number {
+/** The screen the URL names: #3 is level 3, #levels is the list, no hash is level 2 (the hook). */
+function idFromHash(): number | null {
   try {
-    return Number(window.location.hash.slice(1)) || FIRST_LEVEL;
+    return parseHash(window.location.hash);
   } catch {
-    return FIRST_LEVEL;
+    return parseHash("");
   }
 }
 
 export function App() {
   /** The open level, or null for the level list. */
- const [id, setIdRaw] = useState<number | null>(idFromHash);
+  const [id, setIdRaw] = useState<number | null>(idFromHash);
   const [done, setDone] = useState(loadDone);
   /** True once the player has moved between screens, so focus should follow. */
   const [moved, setMoved] = useState(false);
+
+  // The address bar is the source of truth: Back and Forward change the hash.
+  useEffect(() => {
+    const onHash = () => {
+      setMoved(true);
+      setIdRaw(idFromHash());
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  /** Open a screen. Setting the hash adds a history entry, so Back returns here. */
   const setId = (next: number | null) => {
     setMoved(true);
     setIdRaw(next);
+    try {
+      window.location.hash = hashFor(next);
+    } catch {
+      // No address bar to update; the screen still changes.
+    }
   };
 
   if (id === null) return <LevelSelect done={done} onPick={setId} focusOnMount={moved} />;

@@ -116,9 +116,8 @@ test("breaks and repairs every level, one after the other", async ({ page }) => 
   await expect(page.locator("main")).toBeFocused();
   await expect(page.locator(".tag.done")).toHaveCount(8);
 
-  // Progress is saved.
+  // Progress is saved, and the address (#levels) brings the list back after a reload.
   await page.reload();
-  await page.getByRole("button", { name: "Levels" }).click();
   await expect(page.locator(".tag.done")).toHaveCount(8);
 });
 
@@ -144,6 +143,27 @@ test("the start of every level does not break its claim", async ({ page }) => {
     await expect(page.locator(".badge")).toHaveClass(/hidden/);
     await expect(page.locator(".repair")).toHaveCount(0);
   }
+});
+
+test("the Back and Forward buttons follow the level list and the levels", async ({ page }) => {
+  await page.goto("/#2");
+  await page.getByRole("button", { name: "Levels" }).click();
+  await expect(page).toHaveURL(/#levels$/);
+  await page.locator(".card").nth(4).click(); // level 5
+  await expect(page).toHaveURL(/#5$/);
+  await expect(page.locator(".claim")).toContainText("continuous");
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#levels$/);
+  await expect(page.locator(".levels")).toBeVisible();
+  await expect(page.locator("main")).toBeFocused();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#2$/);
+  await expect(page.locator(".claim")).toContainText("local max");
+
+  await page.goForward();
+  await expect(page.locator(".levels")).toBeVisible();
 });
 
 test("level 2 works from the keyboard", async ({ page }) => {
