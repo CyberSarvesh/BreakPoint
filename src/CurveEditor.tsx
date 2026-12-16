@@ -1,7 +1,7 @@
 import { type ReactNode, useRef, useState } from "react";
 import { type Curve, cIndex, evalF } from "./engine/curve";
 import { clampSlope, clampY, slopeFromPointer, yFromPointer } from "./engine/drag";
-import { setHeight, setMode, setSlope } from "./engine/edit";
+import { sameCurve, setHeight, setMode, setSlope } from "./engine/edit";
 import { LIMITS } from "./engine/limits";
 
 const W = 360;
@@ -69,11 +69,13 @@ export function CurveEditor(props: {
   slopes?: boolean;
   /** Index of a knot to point at (pulse and arrows) until the player first changes the curve. */
   nudge?: number;
+  /** The starting curve: drawn faintly once the player has changed the curve. */
+  ghost?: Curve;
   /** Extra drawing under the curve (shading) and over it (marks). */
   under?: (g: Geo) => ReactNode;
   over?: (g: Geo) => ReactNode;
 }) {
-  const { curve, slopes = false, nudge, under, over } = props;
+  const { curve, slopes = false, nudge, ghost, under, over } = props;
   const [touched, setTouched] = useState(false);
   const onChange = (c: Curve) => {
     setTouched(true);
@@ -152,6 +154,7 @@ export function CurveEditor(props: {
         <text className="clabel" x={svgX(0) + 6} y={20}>
           c = 0
         </text>
+        {ghost && !sameCurve(ghost, curve) && <path className="ghost" d={curvePath(ghost)} />}
         {under?.(geo)}
         <path className="curve" d={curvePath(curve)} />
         {over?.(geo)}

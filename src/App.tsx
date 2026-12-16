@@ -25,6 +25,7 @@ type Nav = {
 
 function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
   const [curve, setCurve] = useState(level.start);
+  const [initial] = useState(level.start);
   return (
     <LevelShell
       level={level}
@@ -37,6 +38,7 @@ function CurveScreen({ level, nav }: { level: CurveLevel; nav: Nav }) {
         onChange={setCurve}
         slopes={level.slopes}
         nudge={level.nudge}
+        ghost={initial}
         under={overlays[level.id]?.under}
         over={overlays[level.id]?.over}
       />

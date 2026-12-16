@@ -28,3 +28,15 @@ export function setMode(curve: Curve, i: number, mode: Knot["mode"]): Curve {
     mode === "smooth" ? { ...k, mode, leftSlope: k.rightSlope } : { ...k, mode },
   );
 }
+
+/** Do two curves have exactly the same knots? */
+export function sameCurve(a: Curve, b: Curve): boolean {
+  return (
+    a.x0 === b.x0 &&
+    a.knots.length === b.knots.length &&
+    a.knots.every((k, i) => {
+      const o = b.knots[i];
+      return k.y === o.y && k.leftSlope === o.leftSlope && k.rightSlope === o.rightSlope && k.mode === o.mode;
+    })
+  );
+}
