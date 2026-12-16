@@ -18,7 +18,13 @@ export function RepairPanel(props: {
 
   useEffect(() => whenReleased(() => ref.current?.scrollIntoView?.({ block: "nearest" })), []);
 
+  // When the buttons are replaced by the result, keep keyboard focus with it.
+  useEffect(() => {
+    if (done) ref.current?.focus();
+  }, [done]);
+
   const pick = (i: number) => {
+    if (wrong.includes(i)) return;
     if (i === 0) {
       setDone(true);
       onRepaired();
@@ -29,7 +35,7 @@ export function RepairPanel(props: {
 
   if (done) {
     return (
-      <section className="repair" ref={ref} aria-live="polite">
+      <section className="repair" ref={ref} tabIndex={-1} role="region" aria-label="Repaired theorem">
         <h2>Repaired theorem</h2>
         <p className="repaired" dangerouslySetInnerHTML={{ __html: repair.repaired }} />
         <p className="reason">{repair.reason}</p>
@@ -43,7 +49,7 @@ export function RepairPanel(props: {
   }
 
   return (
-    <section className="repair" ref={ref}>
+    <section className="repair" ref={ref} tabIndex={-1} role="region" aria-label="Repair the theorem">
       <h2>Repair the theorem</h2>
       <p className="ask">Which fix makes it true?</p>
       <div className="options">
@@ -52,7 +58,7 @@ export function RepairPanel(props: {
             key={i}
             type="button"
             className="option"
-            disabled={wrong.includes(i)}
+            aria-disabled={wrong.includes(i)}
             onClick={() => pick(i)}
             dangerouslySetInnerHTML={{ __html: repair.options[i] }}
           />

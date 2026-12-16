@@ -1,7 +1,10 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { LevelResult } from "./engine/curve";
 import { RepairPanel } from "./RepairPanel";
 import type { Level } from "./levels";
+
+/** How long the lights must stay the same before a screen reader hears them. */
+export const ANNOUNCE_DELAY_MS = 300;
 
 function Claim({ html, broken }: { html: string; broken: boolean }) {
   if (!broken) {
@@ -31,21 +34,34 @@ export function LevelShell(props: {
   onRepaired: () => void;
   /** Open the next level; absent on the last one. */
   onNext?: () => void;
+  /** Move keyboard focus here when the screen opens (not on first load). */
+  focusOnMount?: boolean;
   children: ReactNode;
 }) {
-  const { level, result, onReset, onMenu, onRepaired, onNext, children } = props;
+  const { level, result, onReset, onMenu, onRepaired, onNext, focusOnMount, children } = props;
   const status =
     result.lights.map((l) => `${l.label}: ${l.ok ? "yes" : "no"}`).join(". ") +
     (result.broken ? ". Claim broken!" : "");
 
-  // Keep a polite live region in step with the lights.
   const [repaired, setRepaired] = useState(false);
   const [round, setRound] = useState(0);
-  const [announce, setAnnounce] = useState("");
-  useEffect(() => setAnnounce(status), [status]);
+
+  // The live region follows the lights, but only once they have settled for a
+  // moment, so a drag that crosses a threshold announces once, not per step.
+  const [announce, setAnnounce] = useState(status);
+  useEffect(() => {
+    const t = setTimeout(() => setAnnounce(status), ANNOUNCE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [status]);
+
+  // After the player opens this screen, put keyboard focus at its top.
+  const mainRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (focusOnMount) mainRef.current?.focus();
+  }, [focusOnMount]);
 
   return (
-    <main>
+    <main ref={mainRef} tabIndex={-1}>
       <header className="top">
         <button type="button" className="menu" onClick={onMenu}>
           Levels

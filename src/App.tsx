@@ -1,5 +1,5 @@
 import "katex/dist/katex.min.css";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CurveEditor } from "./CurveEditor";
 import { LevelShell } from "./LevelShell";
 import { MatrixEditor } from "./MatrixEditor";
@@ -16,6 +16,7 @@ import { SeriesEditor } from "./SeriesEditor";
 import { loadDone, markDone, saveDone } from "./progress";
 
 type Nav = {
+  focusOnMount: boolean;
   onMenu: () => void;
   onRepaired: () => void;
   onNext?: () => void;
@@ -69,10 +70,14 @@ function Screen({ level, nav }: { level: Level; nav: Nav }) {
   return <SeriesScreen level={level} nav={nav} />;
 }
 
-function LevelSelect(props: { done: number[]; onPick: (id: number) => void }) {
-  const { done, onPick } = props;
+function LevelSelect(props: { done: number[]; onPick: (id: number) => void; focusOnMount: boolean }) {
+  const { done, onPick, focusOnMount } = props;
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (focusOnMount) ref.current?.focus();
+  }, [focusOnMount]);
   return (
-    <main>
+    <main ref={ref} tabIndex={-1}>
       <h1>BREAKPOINT</h1>
       <h2 className="pick">Pick a claim to break</h2>
       <p className="hint">
@@ -106,14 +111,21 @@ function idFromHash(): number {
 
 export function App() {
   /** The open level, or null for the level list. */
-  const [id, setId] = useState<number | null>(idFromHash);
+ const [id, setIdRaw] = useState<number | null>(idFromHash);
   const [done, setDone] = useState(loadDone);
+  /** True once the player has moved between screens, so focus should follow. */
+  const [moved, setMoved] = useState(false);
+  const setId = (next: number | null) => {
+    setMoved(true);
+    setIdRaw(next);
+  };
 
-  if (id === null) return <LevelSelect done={done} onPick={setId} />;
+  if (id === null) return <LevelSelect done={done} onPick={setId} focusOnMount={moved} />;
 
   const level = levelById(id);
   const next = LEVELS[LEVELS.findIndex((l) => l.id === level.id) + 1];
   const nav: Nav = {
+    focusOnMount: moved,
     onMenu: () => setId(null),
     onRepaired: () => {
       const d = markDone(done, level.id);
