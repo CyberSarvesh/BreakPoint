@@ -17,7 +17,8 @@ export type Side = -1 | 0 | 1;
 
 const C = 0;
 
-function piece(curve: Curve, i: number) {
+/** Ends, end slopes and rise D of the piece between knot i and knot i + 1. */
+export function piece(curve: Curve, i: number) {
   const a = curve.knots[i];
   const b = curve.knots[i + 1];
   const m0 = a.rightSlope;
