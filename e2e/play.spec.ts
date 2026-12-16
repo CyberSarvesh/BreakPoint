@@ -207,6 +207,41 @@ test("level 2 works from the keyboard", async ({ page }) => {
   await expect(knot).toHaveAttribute("aria-valuenow", "-0.5");
 });
 
+test.describe("on a wide screen", () => {
+  test.use({ viewport: { width: 1024, height: 768 } });
+
+  test("the picture and the lights sit side by side, and the claim is the largest text", async ({ page }) => {
+    await page.goto("/#2");
+    const plot = (await page.locator("svg.plot").boundingBox())!;
+    const lights = (await page.locator(".lights").boundingBox())!;
+    expect(plot.x + plot.width).toBeLessThanOrEqual(lights.x);
+    expect(Math.abs(plot.y - lights.y)).toBeLessThan(300);
+
+    const sizes = await page.evaluate(() => {
+      const size = (el: Element) => parseFloat(getComputedStyle(el).fontSize);
+      const claim = size(document.querySelector(".claim")!);
+      const others = [...document.querySelectorAll("main *")]
+        .filter((el) => !el.closest(".claim") && !el.closest("svg") && el.childNodes.length > 0 && el.textContent?.trim())
+        .map(size);
+      return { claim, biggestOther: Math.max(...others) };
+    });
+    expect(sizes.claim).toBeGreaterThan(sizes.biggestOther);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1024);
+  });
+
+  test("the level list uses two columns and a drag still breaks level 2", async ({ page }) => {
+    await page.goto("/#levels");
+    const cards = page.locator(".card");
+    const a = (await cards.nth(0).boundingBox())!;
+    const b = (await cards.nth(1).boundingBox())!;
+    expect(b.x).toBeGreaterThan(a.x + a.width - 1);
+
+    await page.goto("/#2");
+    await dragKnot(page, 2, 1, -1);
+    await expectBroken(page);
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
 

@@ -80,7 +80,7 @@ export function LevelShell(props: {
   }, [focusOnMount]);
 
   return (
-    <main ref={mainRef} tabIndex={-1}>
+    <main ref={mainRef} tabIndex={-1} className="level">
       <header className="top">
         <button type="button" className="menu" onClick={onMenu}>
           Levels
@@ -91,44 +91,46 @@ export function LevelShell(props: {
       <p className={result.broken ? "badge" : "badge hidden"}>Claim broken</p>
       <p className="hint">{level.hint}</p>
 
-      {children}
+      <div className="stage">{children}</div>
 
-      <ul className="lights">
-        {result.lights.map((l, i) => (
-          <li key={l.id} className={l.ok ? "on" : "off"}>
-            <span className="icon" aria-hidden="true">
-              {l.ok ? "\u2713" : "\u2715"}
-            </span>
-            <span className="role">{lightRole(i, result.lights.length)}</span>
-            {l.label}
-            <span className="state">{l.ok ? "yes" : "no"}</span>
-          </li>
-        ))}
-      </ul>
-      {result.note && <p className="note">{result.note}</p>}
+      <div className="side">
+        <ul className="lights">
+          {result.lights.map((l, i) => (
+            <li key={l.id} className={l.ok ? "on" : "off"}>
+              <span className="icon" aria-hidden="true">
+                {l.ok ? "\u2713" : "\u2715"}
+              </span>
+              <span className="role">{lightRole(i, result.lights.length)}</span>
+              {l.label}
+              <span className="state">{l.ok ? "yes" : "no"}</span>
+            </li>
+          ))}
+        </ul>
+        {result.note && <p className="note">{result.note}</p>}
 
-      {(result.broken || repaired) && (
-        <RepairPanel
-          key={round}
-          repair={level.repair}
-          onNext={onNext}
-          onRepaired={() => {
-            setRepaired(true);
-            onRepaired();
+        {(result.broken || repaired) && (
+          <RepairPanel
+            key={round}
+            repair={level.repair}
+            onNext={onNext}
+            onRepaired={() => {
+              setRepaired(true);
+              onRepaired();
+            }}
+          />
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            onReset();
+            setRepaired(false);
+            setRound((r) => r + 1);
           }}
-        />
-      )}
-
-      <button
-        type="button"
-        onClick={() => {
-          onReset();
-          setRepaired(false);
-          setRound((r) => r + 1);
-        }}
-      >
-        Reset
-      </button>
+        >
+          Reset
+        </button>
+      </div>
       <div className="sr-only" aria-live="polite">
         {announce}
       </div>

@@ -93,7 +93,7 @@ export function LevelSelect(props: {
     if (focusOnMount) ref.current?.focus();
   }, [focusOnMount]);
   return (
-    <main ref={ref} tabIndex={-1}>
+    <main ref={ref} tabIndex={-1} className="list">
       <h1>BREAKPOINT</h1>
       <h2 className="pick">Pick a claim to break</h2>
       <p className="hint">
