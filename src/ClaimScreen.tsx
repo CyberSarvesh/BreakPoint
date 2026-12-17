@@ -6,6 +6,8 @@ import { sentence } from "./engine/conditions";
 import type { Curve } from "./engine/curve";
 import type { SeriesState } from "./engine/series";
 import { LevelShell } from "./LevelShell";
+import { askAi } from "./askAi";
+import { MAX_TEXT } from "./claimApi";
 
 // Loaded only when a custom claim needs them, like the matrix and series levels.
 const MatrixEditor = lazy(() => import("./MatrixEditor").then((m) => ({ default: m.MatrixEditor })));
@@ -58,11 +60,16 @@ export function CustomPlay(props: { custom: Custom; onMenu: () => void; focusOnM
   );
 }
 
-/** "Break my claim": pick an example, and the game builds a level from it if it can. */
+/** The note shown under the text box, word for word. */
+export const PRIVACY_NOTE = "Your text is sent to Google's Gemini. Don't type personal information.";
+
+/** "Break my claim": type a claim or pick an example, and the game builds a level from it if it can. */
 export function ClaimScreen(props: { onMenu: () => void; focusOnMount: boolean }) {
   const { onMenu, focusOnMount } = props;
   const [custom, setCustom] = useState<Custom | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [waiting, setWaiting] = useState(false);
   const [round, setRound] = useState(0);
   const ref = useRef<HTMLElement>(null);
 
@@ -72,9 +79,24 @@ export function ClaimScreen(props: { onMenu: () => void; focusOnMount: boolean }
 
   const pick = (claim: Claim) => {
     const built = buildCustom(claim);
-    setFailed(built === null);
+    setNotice(built === null ? NO_LEVEL_MESSAGE : null);
     setCustom(built);
     setRound((r) => r + 1);
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (waiting || text.trim() === "") return;
+    setWaiting(true);
+    setNotice(null);
+    const result = await askAi(text);
+    setWaiting(false);
+    if (result.type === "level") {
+      setCustom(result.custom);
+      setRound((r) => r + 1);
+    } else {
+      setNotice(result.text);
+    }
   };
 
   if (custom) {
@@ -90,7 +112,34 @@ export function ClaimScreen(props: { onMenu: () => void; focusOnMount: boolean }
         <h1>BREAKPOINT</h1>
       </header>
       <h2 className="pick">Break my claim</h2>
-      <p className="hint">Pick a claim. The game builds a level from it, if it can.</p>
+      <p className="hint">Type a claim or pick one. The game builds a level from it, if it can.</p>
+      <form className="ask-ai" onSubmit={submit}>
+        <label htmlFor="claim-text">Your claim</label>
+        <textarea
+          id="claim-text"
+          value={text}
+          maxLength={MAX_TEXT}
+          rows={3}
+          placeholder="If A and B are invertible, then AB = BA"
+          aria-describedby="claim-note"
+          onChange={(e) => setText(e.target.value)}
+        />
+        <p className="note-small" id="claim-note">
+          {PRIVACY_NOTE}
+        </p>
+        <div className="ask-row">
+          <span className="count" aria-live="off">
+            {text.length}/{MAX_TEXT}
+          </span>
+          <button type="submit" className="primary" disabled={waiting || text.trim() === ""}>
+            {waiting ? "Reading your claim..." : "Build a level"}
+          </button>
+        </div>
+      </form>
+      <p className="try" role="status">
+        {notice}
+      </p>
+      <p className="or">or try an example</p>
       <ul className="levels">
         {EXAMPLES.map((e) => (
           <li key={e.name}>
@@ -104,11 +153,6 @@ export function ClaimScreen(props: { onMenu: () => void; focusOnMount: boolean }
           </li>
         ))}
       </ul>
-      {failed && (
-        <p className="try" role="status">
-          {NO_LEVEL_MESSAGE}
-        </p>
-      )}
     </main>
   );
 }

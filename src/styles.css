@@ -214,3 +214,13 @@ button:hover { border-color: var(--accent); }
 /* Break my claim */
 .card.own { margin-top: 12px; border-style: dashed; }
 .reading { display: block; margin-bottom: 4px; color: var(--dim); font-size: 0.9rem; font-weight: 500; }
+.ask-ai { display: grid; gap: 6px; margin: 4px 0 6px; padding: 12px; border-radius: 16px; background: var(--panel); text-align: left; user-select: text; -webkit-user-select: text; }
+.ask-ai label { font-weight: 700; }
+.ask-ai textarea { width: 100%; resize: vertical; min-height: 4.5rem; padding: 10px; border-radius: 10px; border: 2px solid #3a4270; background: #151a33; color: var(--ink); font: inherit; }
+.ask-ai textarea:focus-visible { border-color: var(--accent); }
+.note-small { margin: 0; color: var(--dim); font-size: 0.85rem; }
+.ask-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ask-row .primary { margin-top: 0; }
+.count { color: var(--dim); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.or { margin: 6px 0 0; color: var(--dim); }
+.try:empty { display: none; }

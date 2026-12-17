@@ -285,6 +285,53 @@ test.describe("Break my claim", () => {
     await expectBroken(page);
   });
 
+  const typeClaim = async (page: Page, status: number, body: string, type = "application/json") => {
+    const sent: string[] = [];
+    await page.route("**/api/claim", async (route) => {
+      sent.push(route.request().postData() ?? "");
+      await route.fulfill({ status, contentType: type, body });
+    });
+    await page.goto("/#claim");
+    await expect(page.getByText("Your text is sent to Google's Gemini. Don't type personal information.")).toBeVisible();
+    await page.getByLabel("Your claim").fill("If AB = 0 then A = 0 or B = 0");
+    await page.getByRole("button", { name: "Build a level" }).click();
+    return sent;
+  };
+
+  test("a typed claim the AI reads well becomes a level, and the engine breaks it", async ({ page }) => {
+    const sent = await typeClaim(page, 200, JSON.stringify({ claim: { kind: "matrix", assume: ["ab-zero"], then: "a-or-b-zero" } }));
+    expect(JSON.parse(sent[0])).toEqual({ text: "If AB = 0 then A = 0 or B = 0" });
+    await expect(page.locator(".claim")).toContainText("We read your claim as: If AB = 0, then A = 0 or B = 0.");
+    await expect(page.locator(".badge")).toHaveClass(/hidden/);
+    // A = [[1,0],[0,0]] and B = [[0,0],[0,1]], from the identity start.
+    await page.getByRole("button", { name: "Lower A row 2, column 2" }).click();
+    await page.getByRole("button", { name: "Lower B row 1, column 1" }).click();
+    await expectBroken(page);
+  });
+
+  for (const [name, status, body, type, message] of [
+    ["the AI answers none", 200, JSON.stringify({ claim: null }), "application/json", "I couldn't build a level from this"],
+    ["the answer is garbage", 200, "{not json", "application/json", "I couldn't build a level from this"],
+    ["the server fails", 500, JSON.stringify({ error: "failed" }), "application/json", "I couldn't build a level from this"],
+    ["the AI is busy", 429, JSON.stringify({ error: "busy" }), "application/json", "The AI is busy. Try an example."],
+    ["there is no key", 503, JSON.stringify({ error: "unavailable" }), "application/json", "AI is not available right now"],
+    [
+      "a true claim comes back",
+      200,
+      JSON.stringify({ claim: { kind: "matrix", assume: ["a-symmetric", "a-square-zero"], then: "a-zero" } }),
+      "application/json",
+      "I couldn't build a level from this",
+    ],
+  ] as const) {
+    test(`${name}: the screen says "${message}" and the examples still work`, async ({ page }) => {
+      await typeClaim(page, status, body, type);
+      await expect(page.getByRole("status")).toHaveText(message);
+      await expect(page.getByText(/is true|proved/i)).toHaveCount(0);
+      await page.getByRole("button", { name: /Terms to 0 give absolute sums/ }).click();
+      await expect(page.locator(".claim")).toContainText("We read your claim as:");
+    });
+  }
+
   test("it does not touch saved progress", async ({ page }) => {
     await open(page, /Terms to 0 give absolute sums/);
     await page.getByLabel("p, the power of n").fill("0.5");

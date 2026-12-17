@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ClaimScreen, CustomPlay } from "./ClaimScreen";
+import { ClaimScreen, CustomPlay, PRIVACY_NOTE } from "./ClaimScreen";
 import { EXAMPLES, NO_LEVEL_MESSAGE, buildCustom } from "./customLevel";
 import { sentence } from "./engine/conditions";
 
@@ -13,6 +13,11 @@ describe("the Break my claim screen", () => {
       expect(html).toContain(e.name);
       expect(html).toContain(sentence(e.claim).replace(/&/g, "&amp;"));
     }
+  });
+  it("has a text box of at most 200 characters with the privacy note", () => {
+    expect(html).toMatch(/<textarea[^>]*maxLength="200"/);
+    expect(PRIVACY_NOTE).toBe("Your text is sent to Google's Gemini. Don't type personal information.");
+    expect(html).toContain("Your text is sent to Google&#x27;s Gemini. Don&#x27;t type personal information.");
   });
   it("does not show the failure message before anything is picked", () => {
     expect(html).not.toContain(NO_LEVEL_MESSAGE);
