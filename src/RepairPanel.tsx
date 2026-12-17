@@ -2,6 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import type { Repair } from "./levels";
 import { whenReleased } from "./release";
 import { shuffled } from "./repair";
+import { scoreFor, starsFor } from "./score";
+import { Stars } from "./Stars";
+
+/** "+75 points" and the stars, for the repair just made. Read out by screen readers. */
+export function ScoreLine({ wrongPicks }: { wrongPicks: number }) {
+  const points = scoreFor(wrongPicks);
+  return (
+    <p className="score-line" role="status">
+      <b>+{points} points</b> <Stars count={starsFor(points)} />
+    </p>
+  );
+}
 
 /** "Repair the theorem": pick the missing condition from three options. */
 export function RepairPanel(props: {
@@ -9,8 +21,10 @@ export function RepairPanel(props: {
   /** Called with the number of wrong picks before the right one. */
   onRepaired: (wrongPicks: number) => void;
   onNext?: () => void;
+  /** Show the points for this repair. Off where a repair gives no points. */
+  showScore?: boolean;
 }) {
-  const { repair, onRepaired, onNext } = props;
+  const { repair, onRepaired, onNext, showScore = true } = props;
   // Option 0 is the right one; shuffle once so it moves around.
   const [order] = useState(() => shuffled([0, 1, 2]));
   const [wrong, setWrong] = useState<number[]>([]);
@@ -38,6 +52,7 @@ export function RepairPanel(props: {
     return (
       <section className="repair" ref={ref} tabIndex={-1} role="region" aria-label="Repaired theorem">
         <h2>Repaired theorem</h2>
+        {showScore && <ScoreLine wrongPicks={wrong.length} />}
         <p className="repaired" dangerouslySetInnerHTML={{ __html: repair.repaired }} />
         <p className="reason">{repair.reason}</p>
         {onNext && (
