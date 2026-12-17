@@ -227,6 +227,9 @@ button:hover { border-color: var(--accent); }
 .try:empty { display: none; }
 
 /* Score */
+.total { margin: 0 0 4px; font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+.tag { display: grid; justify-items: end; gap: 2px; }
+.tag .stars { font-size: 1rem; }
 .score-line { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; font-size: 1.15rem; animation: pop 0.45s 0.1s both; }
 .score-line b { color: var(--good); }
 .stars { color: var(--accent); letter-spacing: 0.08em; font-size: 1.1em; white-space: nowrap; }

@@ -14,7 +14,8 @@ import { overlays } from "./overlays";
 import { type Route, hashFor, parseHash } from "./route";
 import { ClaimScreen } from "./ClaimScreen";
 import { clearProgress, loadDone, loadScores, markDone, saveDone, saveScores } from "./progress";
-import { recordScore, scoreFor } from "./score";
+import { FULL, type Scores, recordScore, scoreFor, starsFor, totalScore } from "./score";
+import { Stars } from "./Stars";
 
 // The matrix and series screens are loaded only when a level needs them.
 const MatrixEditor = lazy(() => import("./MatrixEditor").then((m) => ({ default: m.MatrixEditor })));
@@ -101,12 +102,14 @@ function Screen({ level, nav }: { level: Level; nav: Nav }) {
 
 export function LevelSelect(props: {
   done: number[];
+  /** Best score per level. Levels repaired before scores existed have none. */
+  scores?: Scores;
   onPick: (id: number) => void;
   onClaim: () => void;
   onReset: () => void;
   focusOnMount: boolean;
 }) {
-  const { done, onPick, onClaim, onReset, focusOnMount } = props;
+  const { done, scores = {}, onPick, onClaim, onReset, focusOnMount } = props;
   const ref = useRef<HTMLElement>(null);
   const [asking, setAsking] = useState(false);
   useEffect(() => {
@@ -116,6 +119,9 @@ export function LevelSelect(props: {
     <main ref={ref} tabIndex={-1} className="list">
       <h1>BREAKPOINT</h1>
       <h2 className="pick">Pick a claim to break</h2>
+      <p className="total">
+        Score: {totalScore(scores)} / {FULL * LEVELS.length}
+      </p>
       <p className="hint">
         {done.length} of {LEVELS.length} repaired
       </p>
@@ -130,6 +136,7 @@ export function LevelSelect(props: {
               </span>
               <span className={done.includes(l.id) ? "tag done" : "tag"}>
                 {done.includes(l.id) ? "\u2713 Repaired" : "Not yet"}
+                {done.includes(l.id) && <Stars count={starsFor(scores[l.id])} />}
               </span>
             </button>
           </li>
@@ -220,6 +227,7 @@ export function App() {
     return (
       <LevelSelect
         done={done}
+        scores={scores}
         onPick={setId}
         onClaim={() => setId("claim")}
         onReset={resetProgress}
