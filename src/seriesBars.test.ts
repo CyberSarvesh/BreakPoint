@@ -46,8 +46,8 @@ describe("the pictures for level 10", () => {
     );
     expect(html).toContain('class="curve"');
     expect(html).toContain('class="curve dashed"');
-    expect(html).toContain("sums of a_n");
-    expect(html).toContain("sums of |a_n|");
+    expect(html).toContain("sums of a\u2099");
+    expect(html).toContain("sums of |a\u2099|");
     expect(html).not.toContain('class="bar"');
   });
 });
@@ -58,7 +58,7 @@ describe("the pictures for level 11", () => {
       createElement(SeriesEditor, { state: { p: 0.5, alt: true }, onChange: () => {}, view: "squares" }),
     );
     expect(html).toContain('class="curve dashed"');
-    expect(html).toContain("sums of a_n");
-    expect(html).toContain("sums of a_n\u00B2");
+    expect(html).toContain("sums of a\u2099");
+    expect(html).toContain("sums of a\u2099\u00B2");
   });
 });

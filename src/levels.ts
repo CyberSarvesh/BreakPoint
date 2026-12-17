@@ -319,7 +319,7 @@ export const LEVELS: Level[] = [
   {
     id: 10,
     name: "Absolute sums",
-    short: "If \u03A3a_n converges, then \u03A3|a_n| converges",
+    short: "If \u03A3a\u2099 converges, then \u03A3|a\u2099| converges",
     kind: "series",
     claim: `If the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum |a_n|`)} converges.`,
     hint: "This claim is false. Make the series settle only because the signs cancel.",
@@ -337,13 +337,13 @@ export const LEVELS: Level[] = [
         `In ${math(String.raw`1-\tfrac12+\tfrac13-\cdots`)} the sizes decrease, yet they still add up without bound.`,
       ],
       repaired: `If every ${math("a_n")} is at least 0 and the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum |a_n|`)} converges.`,
-      reason: "With no negative terms, |a_n| is a_n, so the two series are the same.",
+      reason: "With no negative terms, |a\u2099| is a\u2099, so the two series are the same.",
     },
   },
   {
     id: 11,
     name: "Squares",
-    short: "If \u03A3a_n converges, then \u03A3a_n\u00B2 converges",
+    short: "If \u03A3a\u2099 converges, then \u03A3a\u2099\u00B2 converges",
     kind: "series",
     claim: `If the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum a_n^2`)} converges.`,
     hint: "This claim is false. Make the terms shrink too slowly to square into a sum.",
@@ -361,7 +361,7 @@ export const LEVELS: Level[] = [
         `${math(String.raw`1-\tfrac{1}{\sqrt2}+\tfrac{1}{\sqrt3}-\cdots`)} alternates and converges, yet its squares add up without bound.`,
       ],
       repaired: `If the series ${math(String.raw`\sum a_n`)} converges absolutely, then the series ${math(String.raw`\sum a_n^2`)} converges.`,
-      reason: "Once |a_n| is below 1, a_n\u00B2 is at most |a_n|, so the squares cannot add up to more.",
+      reason: "Once |a\u2099| is below 1, a\u2099\u00B2 is at most |a\u2099|, so the squares cannot add up to more.",
     },
   },
 ];

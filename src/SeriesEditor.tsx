@@ -109,14 +109,14 @@ function TwoSums({ p, alt, other, otherLabel }: SeriesState & { other: number[];
       viewBox={`0 0 ${WIDE} ${H}`}
       className="plot sums"
       role="img"
-      aria-label={`Partial sums of the first ${N} terms of a_n (solid) and of ${otherLabel} (dashed). This picture does not decide anything.`}
+      aria-label={`Partial sums of the first ${N} terms of a\u2099 (solid) and of ${otherLabel} (dashed). This picture does not decide anything.`}
     >
       <line className="axis" x1={0} x2={WIDE} y1={zero} y2={zero} />
       <path className="curve" d={line(sums, WIDE, lo, span)} />
       <path className="curve dashed" d={line(other, WIDE, lo, span)} />
       <line className="key solid" x1={10} x2={36} y1={16} y2={16} />
       <text className="clabel" x={42} y={20}>
-        sums of a_n
+        {"sums of a\u2099"}
       </text>
       <line className="key dashed" x1={10} x2={36} y1={34} y2={34} />
       <text className="clabel" x={42} y={38}>
@@ -162,9 +162,9 @@ export function SeriesEditor(props: {
         <span>Alternating signs</span>
       </label>
       {view === "bars" && <BarsAndSums p={p} alt={alt} />}
-      {view === "abs" && <TwoSums p={p} alt={alt} other={absSums(p, N)} otherLabel="|a_n|" />}
+      {view === "abs" && <TwoSums p={p} alt={alt} other={absSums(p, N)} otherLabel={"|a\u2099|"} />}
       {view === "squares" && (
-        <TwoSums p={p} alt={alt} other={squareSums(p, N)} otherLabel={"a_n\u00B2"} />
+        <TwoSums p={p} alt={alt} other={squareSums(p, N)} otherLabel={"a\u2099\u00B2"} />
       )}
     </div>
   );
