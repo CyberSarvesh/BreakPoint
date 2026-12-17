@@ -11,7 +11,8 @@ import {
   levelById,
 } from "./levels";
 import { overlays } from "./overlays";
-import { hashFor, parseHash } from "./route";
+import { type Route, hashFor, parseHash } from "./route";
+import { ClaimScreen } from "./ClaimScreen";
 import { loadDone, markDone, saveDone } from "./progress";
 
 // The matrix and series screens are loaded only when a level needs them.
@@ -99,10 +100,11 @@ function Screen({ level, nav }: { level: Level; nav: Nav }) {
 export function LevelSelect(props: {
   done: number[];
   onPick: (id: number) => void;
+  onClaim: () => void;
   onReset: () => void;
   focusOnMount: boolean;
 }) {
-  const { done, onPick, onReset, focusOnMount } = props;
+  const { done, onPick, onClaim, onReset, focusOnMount } = props;
   const ref = useRef<HTMLElement>(null);
   const [asking, setAsking] = useState(false);
   useEffect(() => {
@@ -131,6 +133,13 @@ export function LevelSelect(props: {
           </li>
         ))}
       </ul>
+      <button type="button" className="card own" onClick={onClaim}>
+        <span className="num">?</span>
+        <span className="texts">
+          <span className="name">Break my claim</span>
+          <span className="claim-line">Pick a claim and the game builds a level for it</span>
+        </span>
+      </button>
       {done.length > 0 &&
         (asking ? (
           <div className="confirm" role="alertdialog" aria-label="Reset progress?">
@@ -162,7 +171,7 @@ export function LevelSelect(props: {
 }
 
 /** The screen the URL names: #3 is level 3, #levels is the list, no hash is level 2 (the hook). */
-function idFromHash(): number | null {
+function idFromHash(): Route {
   try {
     return parseHash(window.location.hash);
   } catch {
@@ -172,7 +181,7 @@ function idFromHash(): number | null {
 
 export function App() {
   /** The open level, or null for the level list. */
-  const [id, setIdRaw] = useState<number | null>(idFromHash);
+  const [id, setIdRaw] = useState<Route>(idFromHash);
   const [done, setDone] = useState(loadDone);
   /** True once the player has moved between screens, so focus should follow. */
   const [moved, setMoved] = useState(false);
@@ -188,7 +197,7 @@ export function App() {
   }, []);
 
   /** Open a screen. Setting the hash adds a history entry, so Back returns here. */
-  const setId = (next: number | null) => {
+  const setId = (next: Route) => {
     setMoved(true);
     setIdRaw(next);
     try {
@@ -203,7 +212,18 @@ export function App() {
     saveDone([]);
   };
 
-  if (id === null) return <LevelSelect done={done} onPick={setId} onReset={resetProgress} focusOnMount={moved} />;
+  if (id === null) {
+    return (
+      <LevelSelect
+        done={done}
+        onPick={setId}
+        onClaim={() => setId("claim")}
+        onReset={resetProgress}
+        focusOnMount={moved}
+      />
+    );
+  }
+  if (id === "claim") return <ClaimScreen onMenu={() => setId(null)} focusOnMount={moved} />;
 
   const level = levelById(id);
   const next = LEVELS[LEVELS.findIndex((l) => l.id === level.id) + 1];

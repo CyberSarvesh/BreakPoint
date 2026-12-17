@@ -24,6 +24,14 @@ describe("parseHash", () => {
   });
 });
 
+describe("the claim screen", () => {
+  it("is #claim", () => {
+    expect(parseHash("#claim")).toBe("claim");
+    expect(hashFor("claim")).toBe("#claim");
+    expect(parseHash("#Claim")).toBe(2);
+  });
+});
+
 describe("hashFor", () => {
   it("is #levels for the list and #n for a level", () => {
     expect(hashFor(null)).toBe("#levels");

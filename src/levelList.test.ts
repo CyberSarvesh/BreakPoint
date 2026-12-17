@@ -6,7 +6,13 @@ import { LEVELS } from "./levels";
 
 const draw = (done: number[]) =>
   renderToStaticMarkup(
-    createElement(LevelSelect, { done, onPick: () => {}, onReset: () => {}, focusOnMount: false }),
+    createElement(LevelSelect, {
+      done,
+      onPick: () => {},
+      onClaim: () => {},
+      onReset: () => {},
+      focusOnMount: false,
+    }),
   );
 
 describe("the one-line claims", () => {
@@ -31,6 +37,11 @@ describe("the level list", () => {
   it("offers Reset progress only when there is progress to reset", () => {
     expect(draw([])).not.toContain("Reset progress");
     expect(draw([3])).toContain("Reset progress");
+  });
+  it("has a Break my claim card after the levels", () => {
+    const html = draw([]);
+    expect(html).toContain("Break my claim");
+    expect(html.indexOf("Break my claim")).toBeGreaterThan(html.indexOf(LEVELS[LEVELS.length - 1].short));
   });
   it("does not ask for confirmation until the button is pressed", () => {
     expect(draw([3])).not.toContain("Yes, reset");

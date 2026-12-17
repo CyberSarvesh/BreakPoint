@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { LevelResult } from "./engine/curve";
 import { RepairPanel } from "./RepairPanel";
-import type { Level } from "./levels";
+import type { Repair } from "./levels";
 
 /**
  * Every claim reads "assume these, then that". The last light is the
@@ -44,11 +44,12 @@ export function Claim({ html, broken }: { html: string; broken: boolean }) {
 
 /** Claim, badge, lights and Reset. The level's own editor goes in `children`. */
 export function LevelShell(props: {
-  level: Level;
+  /** `repair` is left out for a custom claim, which has no repair step. */
+  level: { claim: string; hint: string; repair?: Repair };
   result: LevelResult;
   onReset: () => void;
   onMenu: () => void;
-  onRepaired: () => void;
+  onRepaired?: () => void;
   /** Open the next level; absent on the last one. */
   onNext?: () => void;
   /** Move keyboard focus here when the screen opens (not on first load). */
@@ -108,14 +109,14 @@ export function LevelShell(props: {
         </ul>
         {result.note && <p className="note">{result.note}</p>}
 
-        {(result.broken || repaired) && (
+        {level.repair && (result.broken || repaired) && (
           <RepairPanel
             key={round}
             repair={level.repair}
             onNext={onNext}
             onRepaired={() => {
               setRepaired(true);
-              onRepaired();
+              onRepaired?.();
             }}
           />
         )}

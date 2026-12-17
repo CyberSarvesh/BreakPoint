@@ -34,6 +34,8 @@ const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
  * Releases the mouse at the end.
  */
 async function drag(page: Page, from: [number, number], to: [number, number]) {
+  // Measure after the maths fonts load: they change the claim's height once.
+  await page.evaluate(() => document.fonts.ready);
   const top = await plotTop(page);
   const scrolled = await scrollY(page);
   const a = await plotPoint(page, ...from);
@@ -204,7 +206,7 @@ test("Reset progress asks first, and Keep my progress changes nothing", async ({
 
 test("every claim on the level list takes one line at 360 px", async ({ page }) => {
   await page.goto("/#levels");
-  const heights = await page.locator(".claim-line").evaluateAll((els) =>
+  const heights = await page.locator(".levels .claim-line").evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))),
   );
   expect(heights).toHaveLength(LEVEL_COUNT);
@@ -242,6 +244,64 @@ test("levels 4 and 5 do not show c; the others do", async ({ page }) => {
     await expect(page.locator(".cline"), `level ${id}`).toHaveCount(shown);
     await expect(page.locator(".knot.at-c"), `level ${id}`).toHaveCount(shown);
   }
+});
+
+test.describe("Break my claim", () => {
+  const open = async (page: Page, example: RegExp) => {
+    await page.goto("/#levels");
+    await page.getByRole("button", { name: /Break my claim/ }).click();
+    await expect(page).toHaveURL(/#claim$/);
+    await page.getByRole("button", { name: example }).click();
+    await expect(page.locator(".claim")).toContainText("We read your claim as:");
+    await expect(page.locator(".badge")).toHaveClass(/hidden/);
+  };
+
+  test("a series example: move the slider and the claim breaks, with no repair step", async ({ page }) => {
+    await open(page, /Terms to 0 give absolute sums/);
+    await expect(page.locator(".lights li").first()).toContainText("Assume");
+    await expect(page.locator(".lights li").last()).toContainText("Then");
+    await page.getByLabel("p, the power of n").fill("0.5");
+    await expectBroken(page);
+    await expect(page.locator(".repair")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Next level" })).toHaveCount(0);
+  });
+
+  test("a matrix example: two button presses break it", async ({ page }) => {
+    await open(page, /Invertible matrices commute/);
+    await page.getByRole("button", { name: "Raise A row 1, column 2" }).click();
+    await page.getByRole("button", { name: "Raise B row 2, column 2" }).click();
+    await expectBroken(page);
+  });
+
+  test("a curve example: a corner on top of c breaks it, from the keyboard", async ({ page }) => {
+    await open(page, /A local max has a flat slope/);
+    await page.getByRole("button", { name: "Corner" }).click();
+    const left = page.getByRole("slider", { name: "Left slope at x = 0" });
+    await left.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowUp");
+    const right = page.getByRole("slider", { name: "Right slope at x = 0" });
+    await right.focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
+    await expectBroken(page);
+  });
+
+  test("it does not touch saved progress", async ({ page }) => {
+    await open(page, /Terms to 0 give absolute sums/);
+    await page.getByLabel("p, the power of n").fill("0.5");
+    await expectBroken(page);
+    expect(await page.evaluate(() => localStorage.getItem("breakpoint.progress"))).toBeNull();
+  });
+
+  test("Reset puts the start back, and Levels goes back to the list", async ({ page }) => {
+    await open(page, /Terms to 0 give absolute sums/);
+    await page.getByLabel("p, the power of n").fill("0.5");
+    await expectBroken(page);
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(page.locator(".badge")).toHaveClass(/hidden/);
+    await page.getByRole("button", { name: "Levels" }).click();
+    await expect(page.locator(".levels")).toBeVisible();
+    await expect(page).toHaveURL(/#levels$/);
+  });
 });
 
 test("level 2 works from the keyboard", async ({ page }) => {
