@@ -42,6 +42,8 @@ export function buildPrompt(text: string): string {
     "Pick one kind (curve, matrix or series) and use only ids listed under that kind.",
     "For curves, c is the point x = 0 on the interval [-3, 3]. Matrices are 2 by 2 and named A and B.",
     "Series have terms a_n.",
+    "Students often leave out c or say 'every' or 'any'. Read such a claim as being about c, f, A or B.",
+    '"Every continuous function is differentiable" is kind curve, assume ["continuous"], then "differentiable".',
     "",
     lists,
     "",

@@ -190,3 +190,9 @@ describe("handleClaim", () => {
     expect(seen).toEqual(["9.9.9.9"]);
   });
 });
+
+describe("claims worded without the point c", () => {
+  it("tells the AI that 'every continuous function' means at c", () => {
+    expect(buildPrompt("x")).toContain('"Every continuous function is differentiable"');
+  });
+});
