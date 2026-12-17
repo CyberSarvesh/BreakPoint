@@ -66,6 +66,45 @@ progress** on the level list asks first.
 
 On screens 768 px wide or more, the picture and the lights sit side by side.
 
+## Break my claim
+
+On the level list, **Break my claim** lets you bring your own false claim.
+
+- Type a claim (up to 200 characters), or pick one of three examples (a
+  curve, a matrix and a series claim).
+- Google Gemini turns your words into conditions from a fixed list, such as
+  "c is a local max" or "AB = 0". The game shows how it read you: "We read
+  your claim as: If ..., then ...".
+- The game's own engine then searches for an object that breaks the claim.
+  If it finds one, you get a level with the usual editor, lights and shatter
+  (no repair step, and it is not saved in your progress).
+- If the claim does not fit the list, or the engine finds no counterexample,
+  the game says "I couldn't build a level from this". It never says a claim
+  is true.
+
+Your text is sent to Google's Gemini, so don't type personal information. The
+examples work without the AI.
+
+### Key setup
+
+The AI part runs as one Vercel function, `api/claim.ts`. It needs a Gemini API
+key (the free tier is enough):
+
+1. Get a key from [Google AI Studio](https://aistudio.google.com/apikey).
+2. In your Vercel project, open **Settings, Environment Variables** and add
+   `GEMINI_API_KEY` with the key as its value.
+3. Redeploy.
+
+The key stays on the server. It is never sent to the browser, stored in the
+repo or written to a log. Without a key, the screen says "AI is not available
+right now" and the examples still work. `npm run dev` does not run the
+function, so locally you see the same message; `vercel dev` runs it if you put
+the key in a local `.env` file (which git ignores).
+
+The function takes POST only, refuses long text, limits requests per address,
+and returns no error details. When the free limit is reached it says "The AI
+is busy. Try an example."
+
 ## Run it
 
 You need Node 22 or newer.
@@ -103,10 +142,14 @@ same project, so if yours runs on another port, set `E2E_PORT` to that port
   squares when p > 0.5.
 - The matrix and series screens load only when a level needs them, and KaTeX
   and React are in their own files, so no file is over 500 kB.
-- No AI decides anything in the game, and there are no keys or accounts.
+- The AI (Google Gemini) only translates a typed claim into condition ids
+  from `src/engine/conditions.ts`. It never decides whether a claim is broken;
+  the engine checks the answer, searches for a counterexample and judges every
+  move. There are no accounts. The only key is the server's Gemini key.
 
 ## Stack
 
-Vite, React, TypeScript (strict), SVG, KaTeX, Vitest, Playwright.
+Vite, React, TypeScript (strict), SVG, KaTeX, Vitest, Playwright, and one
+Vercel function with `@google/genai` for Break my claim.
 
 AI help used while building is listed in the hackathon disclosure.
