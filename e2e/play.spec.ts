@@ -174,7 +174,7 @@ test.describe("score", () => {
     await expect(page.getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
     await page.getByRole("button", { name: "Levels" }).click();
     await expect(page.locator(".total")).toHaveText("Score: 100 / 1100");
-    await expect(page.locator(".card").nth(1).getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
+    await expect(page.locator(".levels .card").nth(1).getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
   });
 
   test("one wrong pick gives +75 points and 2 stars, and a better try later keeps the best", async ({ page }) => {
@@ -224,7 +224,7 @@ test("the Back and Forward buttons follow the level list and the levels", async 
   await page.goto("/#2");
   await page.getByRole("button", { name: "Levels" }).click();
   await expect(page).toHaveURL(/#levels$/);
-  await page.locator(".card").nth(4).click(); // level 5
+  await page.locator(".levels .card").nth(4).click(); // level 5
   await expect(page).toHaveURL(/#5$/);
   await expect(page.locator(".claim")).toContainText("continuous");
 
@@ -448,7 +448,7 @@ test.describe("on a wide screen", () => {
 
   test("the level list uses two columns and a drag still breaks level 2", async ({ page }) => {
     await page.goto("/#levels");
-    const cards = page.locator(".card");
+    const cards = page.locator(".levels .card");
     const a = (await cards.nth(0).boundingBox())!;
     const b = (await cards.nth(1).boundingBox())!;
     expect(b.x).toBeGreaterThan(a.x + a.width - 1);

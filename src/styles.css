@@ -212,7 +212,7 @@ button:hover { border-color: var(--accent); }
 }
 
 /* Break my claim */
-.card.own { margin-top: 12px; border-style: dashed; }
+.card.own { margin-bottom: 12px; border-style: dashed; }
 .reading { display: block; margin-bottom: 4px; color: var(--dim); font-size: 0.9rem; font-weight: 500; }
 .ask-ai { display: grid; gap: 6px; margin: 4px 0 6px; padding: 12px; border-radius: 16px; background: var(--panel); text-align: left; user-select: text; -webkit-user-select: text; }
 .ask-ai label { font-weight: 700; }

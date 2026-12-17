@@ -47,7 +47,8 @@ describe("the level list", () => {
   });
   it("gives no points or stars for Break my claim", () => {
     const html = draw([1], { 1: 100 });
-    const own = html.slice(html.indexOf("Break my claim"));
+    const from = html.indexOf("Break my claim");
+    const own = html.slice(from, html.indexOf("</button>", from));
     expect(own).not.toMatch(/of 3 stars|points/);
   });
   it("marks repaired levels", () => {
@@ -57,10 +58,10 @@ describe("the level list", () => {
     expect(draw([])).not.toContain("Reset progress");
     expect(draw([3])).toContain("Reset progress");
   });
-  it("has a Break my claim card after the levels", () => {
+  it("has a Break my claim card above the levels", () => {
     const html = draw([]);
     expect(html).toContain("Break my claim");
-    expect(html.indexOf("Break my claim")).toBeGreaterThan(html.indexOf(LEVELS[LEVELS.length - 1].short));
+    expect(html.indexOf("Break my claim")).toBeLessThan(html.indexOf(LEVELS[0].short));
   });
   it("does not ask for confirmation until the button is pressed", () => {
     expect(draw([3])).not.toContain("Yes, reset");

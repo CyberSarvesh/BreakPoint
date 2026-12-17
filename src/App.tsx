@@ -125,6 +125,13 @@ export function LevelSelect(props: {
       <p className="hint">
         {done.length} of {LEVELS.length} repaired
       </p>
+      <button type="button" className="card own" onClick={onClaim}>
+        <span className="num">?</span>
+        <span className="texts">
+          <span className="name">Break my claim</span>
+          <span className="claim-line">Type your own claim and the game builds a level</span>
+        </span>
+      </button>
       <ul className="levels">
         {LEVELS.map((l) => (
           <li key={l.id}>
@@ -142,13 +149,6 @@ export function LevelSelect(props: {
           </li>
         ))}
       </ul>
-      <button type="button" className="card own" onClick={onClaim}>
-        <span className="num">?</span>
-        <span className="texts">
-          <span className="name">Break my claim</span>
-          <span className="claim-line">Pick a claim and the game builds a level for it</span>
-        </span>
-      </button>
       {done.length > 0 &&
         (asking ? (
           <div className="confirm" role="alertdialog" aria-label="Reset progress?">
