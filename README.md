@@ -19,6 +19,7 @@ picking the missing condition.
 | 6 | If AB = 0, then A = 0 or B = 0 |
 | 7 | If A and B are invertible, so is A + B |
 | 8 | If the terms go to 0, the series converges |
+| 9 | If A squared is 0, then A is 0 |
 
 <p>
   <img src="docs/level2-start.png" alt="Level 2 at the start: arrows point at the dot to drag" width="240">

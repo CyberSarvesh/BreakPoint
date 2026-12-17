@@ -1,5 +1,8 @@
 import { type Page, expect, test } from "@playwright/test";
 
+/** How many levels the game has. Change it when a level is added. */
+const LEVEL_COUNT = 9;
+
 // Plot geometry, in the plot's own units (see src/CurveEditor.tsx).
 const ZERO_Y = 130;
 const UNIT = 40;
@@ -96,17 +99,23 @@ const breakLevel: Record<number, (page: Page) => Promise<void>> = {
   8: async (page) => {
     await page.getByLabel("p, the power of n").fill("1");
   },
+  9: async (page) => {
+    const press = (name: string) => page.getByRole("button", { name }).click();
+    await press("Lower A row 1, column 1");
+    await press("Raise A row 1, column 2");
+    await press("Lower A row 2, column 2");
+  },
 };
 
 test("breaks and repairs every level, one after the other", async ({ page }) => {
   await page.goto("/#1");
-  for (let id = 1; id <= 8; id++) {
+  for (let id = 1; id <= LEVEL_COUNT; id++) {
     await expect(page.locator(".badge")).toHaveClass(/hidden/);
     await expect(page.locator(".claim")).toHaveCount(1);
     await breakLevel[id](page);
     await expectBroken(page);
     await repair(page);
-    if (id < 8) {
+    if (id < LEVEL_COUNT) {
       await page.getByRole("button", { name: "Next level" }).click();
       // Focus follows the new screen.
       await expect(page.locator("main")).toBeFocused();
@@ -114,11 +123,11 @@ test("breaks and repairs every level, one after the other", async ({ page }) => 
   }
   await page.getByRole("button", { name: "Levels" }).click();
   await expect(page.locator("main")).toBeFocused();
-  await expect(page.locator(".tag.done")).toHaveCount(8);
+  await expect(page.locator(".tag.done")).toHaveCount(LEVEL_COUNT);
 
   // Progress is saved, and the address (#levels) brings the list back after a reload.
   await page.reload();
-  await expect(page.locator(".tag.done")).toHaveCount(8);
+  await expect(page.locator(".tag.done")).toHaveCount(LEVEL_COUNT);
 });
 
 test("a wrong repair option is crossed out and the right one still works", async ({ page }) => {
@@ -138,7 +147,7 @@ test("a wrong repair option is crossed out and the right one still works", async
 });
 
 test("the start of every level does not break its claim", async ({ page }) => {
-  for (let id = 1; id <= 8; id++) {
+  for (let id = 1; id <= LEVEL_COUNT; id++) {
     await page.goto(`/?level=${id}#${id}`);
     await expect(page.locator(".badge")).toHaveClass(/hidden/);
     await expect(page.locator(".repair")).toHaveCount(0);
@@ -190,7 +199,7 @@ test("every claim on the level list takes one line at 360 px", async ({ page }) 
   const heights = await page.locator(".claim-line").evaluateAll((els) =>
     els.map((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight))),
   );
-  expect(heights).toHaveLength(8);
+  expect(heights).toHaveLength(LEVEL_COUNT);
   expect(heights.every((h) => h === 1)).toBe(true);
 });
 

@@ -14,6 +14,7 @@ const matrixLevel = (id: number): MatrixLevel => {
 const matrixWins: Record<number, (p: [Mat, Mat]) => [Mat, Mat]> = {
   6: ([A, B]) => [setEntry(A, 3, 0), setEntry(B, 0, 0)],
   7: ([A, B]) => [A, setEntry(setEntry(B, 0, -1), 3, -1)],
+  9: ([A, B]) => [setEntry(setEntry(setEntry(A, 0, 0), 1, 1), 3, 0), B],
 };
 
 describe("series level", () => {

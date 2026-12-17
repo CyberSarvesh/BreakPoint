@@ -102,24 +102,24 @@ function Square(props: { label: string; m: Mat }) {
 export function MatrixEditor(props: {
   A: Mat;
   B: Mat;
-  third: "product" | "sum";
+  /** "square" is a level with one matrix: A, and A squared. */
+  third: "product" | "sum" | "square";
   onChange: (A: Mat, B: Mat) => void;
 }) {
   const { A, B, third, onChange } = props;
+  const single = third === "square";
   return (
     <div className="matrices">
       <div className="inputs">
         <MatrixInput name="A" m={A} onChange={(m) => onChange(m, B)} />
-        <MatrixInput name="B" m={B} onChange={(m) => onChange(A, m)} />
+        {!single && <MatrixInput name="B" m={B} onChange={(m) => onChange(A, m)} />}
       </div>
-      <div className="squares">
+      <div className={single ? "squares two" : "squares"}>
         <Square label="A" m={A} />
-        <Square label="B" m={B} />
-        {third === "product" ? (
-          <Square label="AB" m={mul(A, B)} />
-        ) : (
-          <Square label="A + B" m={add(A, B)} />
-        )}
+        {!single && <Square label="B" m={B} />}
+        {third === "product" && <Square label="AB" m={mul(A, B)} />}
+        {third === "sum" && <Square label="A + B" m={add(A, B)} />}
+        {single && <Square label={"A\u00B2"} m={mul(A, A)} />}
       </div>
     </div>
   );

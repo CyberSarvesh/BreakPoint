@@ -16,7 +16,15 @@ import {
   level5Start,
 } from "./engine/curveLevels";
 import { type SeriesState, checkLevel8, level8Start } from "./engine/series";
-import { type Mat, checkLevel6, checkLevel7, level6Start, level7Start } from "./engine/matrix";
+import {
+  type Mat,
+  checkLevel6,
+  checkLevel7,
+  checkLevel9,
+  level6Start,
+  level7Start,
+  level9Start,
+} from "./engine/matrix";
 
 export const math = (tex: string) => katex.renderToString(tex, { throwOnError: false });
 const f = math("f");
@@ -61,8 +69,8 @@ export type MatrixLevel = Base & {
   kind: "matrix";
   start: () => [Mat, Mat];
   check: (A: Mat, B: Mat) => LevelResult;
-  /** The third picture: what AB or A + B does to the unit square. */
-  third: "product" | "sum";
+  /** The last picture: what AB, A + B or A squared does to the unit square. */
+  third: "product" | "sum" | "square";
 };
 
 export type SeriesLevel = Base & {
@@ -269,6 +277,32 @@ export const LEVELS: Level[] = [
         `${math("1/n")} is positive and goes to 0, but its sum grows forever.`,
         `${math("1/n")} decreases to 0, but its sum grows forever.`,
       ],
+    },
+  },
+  {
+    id: 9,
+    name: "Square zero",
+    short: "If A\u00B2 = 0, then A = 0",
+    kind: "matrix",
+    claim: `If ${math("A^2=0")}, then ${math("A=0")}.`,
+    hint: "This claim is false. Find a matrix that is not 0 but squares to 0.",
+    // One matrix: the second one is not shown and not used.
+    start: () => [level9Start(), [0, 0, 0, 0]],
+    check: (A) => checkLevel9(A),
+    third: "square",
+    repair: {
+      options: [
+        `${math("A")} is symmetric`,
+        `${math(String.raw`\det A=0`)}`,
+        `The trace of ${math("A")} is 0`,
+      ],
+      whyNot: [
+        `${math(String.raw`\begin{pmatrix}0&1\\0&0\end{pmatrix}`)} has determinant 0 and is not 0, yet its square is 0.`,
+        `${math(String.raw`\begin{pmatrix}0&1\\0&0\end{pmatrix}`)} has trace 0 and is not 0, yet its square is 0.`,
+      ],
+      repaired: `If ${math("A^2=0")} and ${math("A")} is symmetric, then ${math("A=0")}.`,
+      reason:
+        "For a symmetric A, the diagonal entries of A\u00B2 are sums of squares, so A\u00B2 = 0 forces every entry to be 0.",
     },
   },
 ];

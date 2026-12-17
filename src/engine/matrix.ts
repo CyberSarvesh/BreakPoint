@@ -74,6 +74,22 @@ export function checkLevel7(A: Mat, B: Mat): LevelResult {
   };
 }
 
+/** Level 9: if A squared is 0, then A = 0. */
+export function checkLevel9(A: Mat): LevelResult {
+  const squareZero = isZero(mul(A, A));
+  const zero = isZero(A);
+  return {
+    lights: [
+      { id: "square", label: "A\u00B2 = 0", ok: squareZero },
+      { id: "zero", label: "A = 0", ok: zero },
+    ],
+    broken: squareZero && !zero,
+  };
+}
+
+/** Level 9 start: the identity, whose square is not 0. */
+export const level9Start = (): Mat => [1, 0, 0, 1];
+
 /** Level 6 start: both matrices are the identity, so AB is not 0. */
 export const level6Start = (): [Mat, Mat] => [
   [1, 0, 0, 1],
