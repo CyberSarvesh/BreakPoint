@@ -61,8 +61,17 @@ announced to screen readers (not yet tried with a real one). With reduced
 motion turned on, nothing flies or glides, and the claim is struck through
 instead.
 
-Progress (which levels you repaired) is kept in your browser only. **Reset
-progress** on the level list asks first.
+### Score
+
+Each level is worth 100 points. Every wrong repair pick on that try costs 25,
+but a repaired level always gives at least 25. After a repair the panel says
+"+75 points" and shows the stars: 3 for 100, 2 for 75, 1 for less. The game
+keeps your best score for each level. The level list shows the stars on each
+card and your total at the top, for example "Score: 450 / 1100". Break my
+claim gives no points. There is no leaderboard and no timer.
+
+Progress (which levels you repaired) and scores are kept in your browser only.
+**Reset progress** on the level list asks first and clears both.
 
 On screens 768 px wide or more, the picture and the lights sit side by side.
 

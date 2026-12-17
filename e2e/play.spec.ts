@@ -156,6 +156,62 @@ test("a wrong repair option is crossed out and the right one still works", async
   await expect(page.getByRole("region", { name: "Repaired theorem" })).toBeFocused();
 });
 
+test.describe("score", () => {
+  const breakLevel2 = async (page: Page) => {
+    await page.goto("/#2");
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await dragKnot(page, 2, 1, -1);
+    await expectBroken(page);
+  };
+  const right = (page: Page) => page.locator(".option").filter({ hasText: "changes sign" });
+  const wrong = (page: Page) => page.locator(".option").filter({ hasNotText: "changes sign" }).first();
+
+  test("a clean repair gives +100 points and 3 stars, and the list shows them", async ({ page }) => {
+    await breakLevel2(page);
+    await right(page).click();
+    await expect(page.locator(".score-line")).toContainText("+100 points");
+    await expect(page.getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
+    await page.getByRole("button", { name: "Levels" }).click();
+    await expect(page.locator(".total")).toHaveText("Score: 100 / 1100");
+    await expect(page.locator(".card").nth(1).getByRole("img", { name: "3 of 3 stars" })).toBeVisible();
+  });
+
+  test("one wrong pick gives +75 points and 2 stars, and a better try later keeps the best", async ({ page }) => {
+    await breakLevel2(page);
+    await wrong(page).click();
+    await right(page).click();
+    await expect(page.locator(".score-line")).toContainText("+75 points");
+    await expect(page.getByRole("img", { name: "2 of 3 stars" })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("breakpoint.scores"))).toBe('{"2":75}');
+
+    // Play again with no wrong pick: the best score goes up to 100.
+    await page.getByRole("button", { name: "Reset" }).click();
+    await dragKnot(page, 2, 1, -1);
+    await right(page).click();
+    await expect(page.locator(".score-line")).toContainText("+100 points");
+    await page.getByRole("button", { name: "Levels" }).click();
+    await expect(page.locator(".total")).toHaveText("Score: 100 / 1100");
+  });
+
+  test("a worse try later does not lower the best score", async ({ page }) => {
+    await page.goto("/#levels");
+    await page.evaluate(() => {
+      localStorage.setItem("breakpoint.progress", "[2]");
+      localStorage.setItem("breakpoint.scores", '{"2":100}');
+    });
+    // A new page load, so the game reads the saved score.
+    await page.goto("/#2");
+    await page.reload();
+    await dragKnot(page, 2, 1, -1);
+    await wrong(page).click();
+    await right(page).click();
+    await expect(page.locator(".score-line")).toContainText("+75 points");
+    await page.getByRole("button", { name: "Levels" }).click();
+    await expect(page.locator(".total")).toHaveText("Score: 100 / 1100");
+  });
+});
+
 test("the start of every level does not break its claim", async ({ page }) => {
   for (let id = 1; id <= LEVEL_COUNT; id++) {
     await page.goto(`/?level=${id}#${id}`);
