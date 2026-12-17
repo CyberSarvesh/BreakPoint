@@ -74,6 +74,39 @@ export function checkLevel10(p: number, alt: boolean): LevelResult {
   };
 }
 
+/** Partial sums of a_n squared, which is 1/n^(2p). Drawing only. */
+export function squareSums(p: number, n: number): number[] {
+  const out: number[] = [];
+  let sum = 0;
+  for (let k = 1; k <= n; k++) {
+    sum += 1 / k ** (2 * p);
+    out.push(sum);
+  }
+  return out;
+}
+
+/**
+ * The squares 1/n^(2p) add up to a finite number exactly when 2p > 1, that is
+ * p > 0.5. The signs do not matter. This is the rule; sums are only a picture.
+ */
+export const squaresConverge = (p: number): boolean => p > 0.5;
+
+/** Level 11: if the series of a_n converges, then the series of a_n squared converges. */
+export function checkLevel11(p: number, alt: boolean): LevelResult {
+  const conv = converges(p, alt);
+  const squares = squaresConverge(p);
+  return {
+    lights: [
+      { id: "converges", label: "Series converges", ok: conv },
+      { id: "squares", label: "Series of squares converges", ok: squares },
+    ],
+    broken: conv && !squares,
+  };
+}
+
+/** Level 11 start: p = 2, plain signs. Both series converge. */
+export const level11Start = (): SeriesState => ({ p: 2, alt: false });
+
 export type SeriesState = { p: number; alt: boolean };
 
 /** Level 10 start: p = 2, plain signs. Both series converge. */

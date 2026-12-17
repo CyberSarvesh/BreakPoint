@@ -15,7 +15,15 @@ import {
   level4Start,
   level5Start,
 } from "./engine/curveLevels";
-import { type SeriesState, checkLevel10, checkLevel8, level10Start, level8Start } from "./engine/series";
+import {
+  type SeriesState,
+  checkLevel10,
+  checkLevel11,
+  checkLevel8,
+  level10Start,
+  level11Start,
+  level8Start,
+} from "./engine/series";
 import type { SeriesView } from "./SeriesEditor";
 import {
   type Mat,
@@ -330,6 +338,30 @@ export const LEVELS: Level[] = [
       ],
       repaired: `If every ${math("a_n")} is at least 0 and the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum |a_n|`)} converges.`,
       reason: "With no negative terms, |a_n| is a_n, so the two series are the same.",
+    },
+  },
+  {
+    id: 11,
+    name: "Squares",
+    short: "If \u03A3a_n converges, then \u03A3a_n\u00B2 converges",
+    kind: "series",
+    claim: `If the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum a_n^2`)} converges.`,
+    hint: "This claim is false. Make the terms shrink too slowly to square into a sum.",
+    start: level11Start,
+    check: (s) => checkLevel11(s.p, s.alt),
+    view: "squares",
+    repair: {
+      options: [
+        "The series converges absolutely",
+        "The terms go to 0",
+        "The signs of the terms alternate",
+      ],
+      whyNot: [
+        `${math(String.raw`1-\tfrac{1}{\sqrt2}+\tfrac{1}{\sqrt3}-\cdots`)} has terms going to 0, but the squares are ${math("1/n")}, which add up without bound.`,
+        `${math(String.raw`1-\tfrac{1}{\sqrt2}+\tfrac{1}{\sqrt3}-\cdots`)} alternates and converges, yet its squares add up without bound.`,
+      ],
+      repaired: `If the series ${math(String.raw`\sum a_n`)} converges absolutely, then the series ${math(String.raw`\sum a_n^2`)} converges.`,
+      reason: "Once |a_n| is below 1, a_n\u00B2 is at most |a_n|, so the squares cannot add up to more.",
     },
   },
 ];

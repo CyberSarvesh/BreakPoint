@@ -21,6 +21,7 @@ const matrixWins: Record<number, (p: [Mat, Mat]) => [Mat, Mat]> = {
 const seriesWins: Record<number, { p: number; alt: boolean }> = {
   8: { p: 1, alt: false },
   10: { p: 1, alt: true },
+  11: { p: 0.5, alt: true },
 };
 
 describe("series level", () => {

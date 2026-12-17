@@ -51,3 +51,14 @@ describe("the pictures for level 10", () => {
     expect(html).not.toContain('class="bar"');
   });
 });
+
+describe("the pictures for level 11", () => {
+  it("draw the sums of a_n solid and the sums of the squares dashed, with a key for each", () => {
+    const html = renderToStaticMarkup(
+      createElement(SeriesEditor, { state: { p: 0.5, alt: true }, onChange: () => {}, view: "squares" }),
+    );
+    expect(html).toContain('class="curve dashed"');
+    expect(html).toContain("sums of a_n");
+    expect(html).toContain("sums of a_n\u00B2");
+  });
+});

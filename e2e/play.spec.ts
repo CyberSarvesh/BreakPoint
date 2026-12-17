@@ -1,7 +1,7 @@
 import { type Page, expect, test } from "@playwright/test";
 
 /** How many levels the game has. Change it when a level is added. */
-const LEVEL_COUNT = 10;
+const LEVEL_COUNT = 11;
 
 // Plot geometry, in the plot's own units (see src/CurveEditor.tsx).
 const ZERO_Y = 130;
@@ -98,6 +98,10 @@ const breakLevel: Record<number, (page: Page) => Promise<void>> = {
   },
   8: async (page) => {
     await page.getByLabel("p, the power of n").fill("1");
+  },
+  11: async (page) => {
+    await page.getByLabel("p, the power of n").fill("0.5");
+    await page.getByLabel("Alternating signs").check();
   },
   10: async (page) => {
     await page.getByLabel("p, the power of n").fill("1");

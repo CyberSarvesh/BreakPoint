@@ -1,4 +1,13 @@
-import { P_MAX, P_STEP, type SeriesState, absSums, clampP, partialSums, terms } from "./engine/series";
+import {
+  P_MAX,
+  P_STEP,
+  type SeriesState,
+  absSums,
+  clampP,
+  partialSums,
+  squareSums,
+  terms,
+} from "./engine/series";
 import { math } from "./levels";
 
 const N = 60; // partial sums drawn
@@ -8,7 +17,7 @@ const H = 200;
 const WIDE = 360; // the one wide picture
 
 /** What the pictures show. "bars" is level 8; the others compare two sums. */
-export type SeriesView = "bars" | "abs";
+export type SeriesView = "bars" | "abs" | "squares";
 
 export type Bar = { x: number; y: number; width: number; height: number; negative: boolean };
 
@@ -154,6 +163,9 @@ export function SeriesEditor(props: {
       </label>
       {view === "bars" && <BarsAndSums p={p} alt={alt} />}
       {view === "abs" && <TwoSums p={p} alt={alt} other={absSums(p, N)} otherLabel="|a_n|" />}
+      {view === "squares" && (
+        <TwoSums p={p} alt={alt} other={squareSums(p, N)} otherLabel={"a_n\u00B2"} />
+      )}
     </div>
   );
 }
