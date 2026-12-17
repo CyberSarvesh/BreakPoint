@@ -52,7 +52,32 @@ export function terms(p: number, alt: boolean, n: number): number[] {
   return out;
 }
 
+/** Partial sums of the sizes |a_n|, whatever the signs. Drawing only. */
+export const absSums = (p: number, n: number): number[] => partialSums(p, false, n);
+
+/**
+ * The sizes |a_n| = 1/n^p add up to a finite number exactly when p > 1.
+ * This is the rule; partial sums are only a picture.
+ */
+export const absConverges = (p: number): boolean => p > 1;
+
+/** Level 10: if the series of a_n converges, then the series of |a_n| converges. */
+export function checkLevel10(p: number, alt: boolean): LevelResult {
+  const conv = converges(p, alt);
+  const abs = absConverges(p);
+  return {
+    lights: [
+      { id: "converges", label: "Series converges", ok: conv },
+      { id: "abs", label: "Series of sizes converges", ok: abs },
+    ],
+    broken: conv && !abs,
+  };
+}
+
 export type SeriesState = { p: number; alt: boolean };
+
+/** Level 10 start: p = 2, plain signs. Both series converge. */
+export const level10Start = (): SeriesState => ({ p: 2, alt: false });
 
 /** Level 8 start: p = 2, plain signs. The series converges. */
 export const level8Start = (): SeriesState => ({ p: 2, alt: false });

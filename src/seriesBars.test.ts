@@ -38,3 +38,16 @@ describe("the series screen", () => {
     expect(html).toContain(">partial sums<");
   });
 });
+
+describe("the pictures for level 10", () => {
+  it("draw the sums of a_n solid and the sums of the sizes dashed, with a key for each", () => {
+    const html = renderToStaticMarkup(
+      createElement(SeriesEditor, { state: { p: 1, alt: true }, onChange: () => {}, view: "abs" }),
+    );
+    expect(html).toContain('class="curve"');
+    expect(html).toContain('class="curve dashed"');
+    expect(html).toContain("sums of a_n");
+    expect(html).toContain("sums of |a_n|");
+    expect(html).not.toContain('class="bar"');
+  });
+});

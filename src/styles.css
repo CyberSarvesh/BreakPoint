@@ -161,6 +161,10 @@ button:disabled { opacity: 0.4; cursor: default; }
 .switch input { width: 24px; height: 24px; accent-color: var(--accent); }
 .sums { touch-action: auto; }
 .seriesplots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.curve.dashed { stroke: var(--accent); stroke-dasharray: 8 6; }
+.key { stroke-width: 3; stroke-linecap: round; }
+.key.solid { stroke: var(--good); }
+.key.dashed { stroke: var(--accent); stroke-dasharray: 6 5; }
 .bar { fill: var(--accent); }
 .bar.neg { fill: var(--bad); }
 .note { color: var(--accent); font-weight: 600; margin: 0 0 12px; }

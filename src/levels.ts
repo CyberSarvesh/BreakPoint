@@ -15,7 +15,8 @@ import {
   level4Start,
   level5Start,
 } from "./engine/curveLevels";
-import { type SeriesState, checkLevel8, level8Start } from "./engine/series";
+import { type SeriesState, checkLevel10, checkLevel8, level10Start, level8Start } from "./engine/series";
+import type { SeriesView } from "./SeriesEditor";
 import {
   type Mat,
   checkLevel6,
@@ -77,6 +78,8 @@ export type SeriesLevel = Base & {
   kind: "series";
   start: () => SeriesState;
   check: (s: SeriesState) => LevelResult;
+  /** Which pictures to show under the controls. Level 8 uses the default, "bars". */
+  view?: SeriesView;
 };
 
 export type Level = CurveLevel | MatrixLevel | SeriesLevel;
@@ -303,6 +306,30 @@ export const LEVELS: Level[] = [
       repaired: `If ${math("A^2=0")} and ${math("A")} is symmetric, then ${math("A=0")}.`,
       reason:
         "For a symmetric A, the diagonal entries of A\u00B2 are sums of squares, so A\u00B2 = 0 forces every entry to be 0.",
+    },
+  },
+  {
+    id: 10,
+    name: "Absolute sums",
+    short: "If \u03A3a_n converges, then \u03A3|a_n| converges",
+    kind: "series",
+    claim: `If the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum |a_n|`)} converges.`,
+    hint: "This claim is false. Make the series settle only because the signs cancel.",
+    start: level10Start,
+    check: (s) => checkLevel10(s.p, s.alt),
+    view: "abs",
+    repair: {
+      options: [
+        "All the terms are 0 or positive",
+        "The terms go to 0",
+        "The sizes of the terms decrease",
+      ],
+      whyNot: [
+        `${math(String.raw`1-\tfrac12+\tfrac13-\cdots`)} has terms going to 0, but the sizes ${math("1/n")} add up without bound.`,
+        `In ${math(String.raw`1-\tfrac12+\tfrac13-\cdots`)} the sizes decrease, yet they still add up without bound.`,
+      ],
+      repaired: `If every ${math("a_n")} is at least 0 and the series ${math(String.raw`\sum a_n`)} converges, then the series ${math(String.raw`\sum |a_n|`)} converges.`,
+      reason: "With no negative terms, |a_n| is a_n, so the two series are the same.",
     },
   },
 ];

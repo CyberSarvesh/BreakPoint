@@ -84,7 +84,7 @@ function SeriesScreen({ level, nav }: { level: SeriesLevel; nav: Nav }) {
       {...nav}
     >
       <Suspense fallback={<Loading />}>
-        <SeriesEditor state={state} onChange={setState} />
+        <SeriesEditor state={state} onChange={setState} view={level.view} />
       </Suspense>
     </LevelShell>
   );

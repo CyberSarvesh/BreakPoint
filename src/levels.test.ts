@@ -17,14 +17,21 @@ const matrixWins: Record<number, (p: [Mat, Mat]) => [Mat, Mat]> = {
   9: ([A, B]) => [setEntry(setEntry(setEntry(A, 0, 0), 1, 1), 3, 0), B],
 };
 
+/** Winning moves for series levels: the p slider and the alternating switch. */
+const seriesWins: Record<number, { p: number; alt: boolean }> = {
+  8: { p: 1, alt: false },
+  10: { p: 1, alt: true },
+};
+
 describe("series level", () => {
   for (const level of LEVELS) {
     if (level.kind !== "series") continue;
     it(`level ${level.id}: the start does not break the claim`, () => {
       expect(level.check(level.start()).broken).toBe(false);
     });
-    it(`level ${level.id}: moving the p slider breaks it`, () => {
-      expect(level.check({ ...level.start(), p: 1 }).broken).toBe(true);
+    it(`level ${level.id}: the slider and the switch can break it`, () => {
+      expect(seriesWins[level.id], "add a winning move for this level").toBeDefined();
+      expect(level.check(seriesWins[level.id]).broken).toBe(true);
     });
   }
 });
