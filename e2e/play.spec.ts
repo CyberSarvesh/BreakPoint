@@ -490,3 +490,12 @@ test.describe("on a phone", () => {
     await page.locator(".option").first().tap();
   });
 });
+
+test("with reduced motion the points line does not animate", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#2");
+  await breakLevel[2](page);
+  await repair(page);
+  const name = await page.locator(".score-line").evaluate((el) => getComputedStyle(el).animationName);
+  expect(name).toBe("none");
+});

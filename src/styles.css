@@ -192,7 +192,6 @@ button:hover { border-color: var(--accent); }
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .score-line { animation: none; }
   .shard { display: none; }
   .pulse { display: none; }
   .settled { animation: none; }
@@ -232,6 +231,9 @@ button:hover { border-color: var(--accent); }
 .tag .stars { font-size: 1rem; }
 .score-line { display: flex; align-items: center; gap: 10px; margin: 6px 0 8px; font-size: 1.15rem; animation: pop 0.45s 0.1s both; }
 .score-line b { color: var(--good); }
+@media (prefers-reduced-motion: reduce) {
+  .score-line { animation: none; }
+}
 .stars { color: var(--accent); letter-spacing: 0.08em; font-size: 1.1em; white-space: nowrap; }
 .star-empty { color: #4a5285; }
 @keyframes pop { from { opacity: 0; transform: scale(0.7); } 60% { transform: scale(1.08); } }
