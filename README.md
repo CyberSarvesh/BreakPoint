@@ -38,10 +38,12 @@ picking the missing condition.
      the curve started.
    - Levels 3 and 5: pick a dot, use **Smooth** or **Corner**, and drag its two
      diamond handles to change the slopes.
-   - Levels 6 and 7: use the + and - buttons. The unit square glides to its new
-     shape.
-   - Level 8: move the slider and the switch. Bars show the terms and a line
-     shows the partial sums.
+   - Levels 6, 7 and 9: use the + and - buttons. The unit square glides to its
+     new shape. Level 9 has one matrix and shows A and A squared.
+   - Levels 8, 10 and 11: move the slider and the switch. On level 8, bars show
+     the terms and a line shows the partial sums. On levels 10 and 11, a solid
+     line shows the sums of a_n and a dashed line shows the sums of the sizes
+     (level 10) or of the squares (level 11).
 3. The claim breaks into pieces. Pick the condition that repairs the theorem.
    A wrong pick is crossed out and says why it fails.
 4. Read the repaired theorem and the one-sentence reason, then go on.
@@ -97,6 +99,8 @@ same project, so if yours runs on another port, set `E2E_PORT` to that port
   break the claim, a check function and the repair options.
 - Matrices are 2x2 with whole numbers from -5 to 5. Level 8 uses the rule on
   p and the alternating switch. The bars and partial sums are only a picture.
+  Levels 10 and 11 use the same rule: the sizes converge when p > 1, the
+  squares when p > 0.5.
 - The matrix and series screens load only when a level needs them, and KaTeX
   and React are in their own files, so no file is over 500 kB.
 - No AI decides anything in the game, and there are no keys or accounts.
