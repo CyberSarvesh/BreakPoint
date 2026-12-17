@@ -30,7 +30,7 @@ function compile(claim: Claim): (o: ClaimObject) => boolean {
   const cond = (id: string) => findCondition(claim.kind, id) as unknown as Condition<ClaimObject>;
   const assumptions = claim.assume.map(cond);
   const conclusion = cond(claim.then);
-  return (o) => assumptions.every((c) => c.test(o)) && !conclusion.test(o);
+  return (o) => assumptions.every((c) => (c.assumed ?? c.test)(o)) && !conclusion.test(o);
 }
 
 /** A small seeded random source (mulberry32), so every run gives the same search. */

@@ -30,6 +30,8 @@ export type Condition<T> = {
   id: string;
   label: string;
   test: (object: T) => boolean;
+  /** A stricter check for when this is an assumption, if "test" gives the benefit of the doubt. */
+  assumed?: (object: T) => boolean;
   /** True if the test looks at B, so a search must vary B too. */
   usesB?: boolean;
 };
@@ -76,7 +78,8 @@ export const curveConditions: Condition<Curve>[] = [
     id: "slope-zero-somewhere",
     label: "f\u2032 = 0 somewhere in (\u22123, 3)",
     // A slope that only gets close to 0 is "too close to call", so it is not
-    // used to say this is false.
+    // used to say this is false. As an assumption it must really be 0.
+    assumed: (f) => slopeSurvey(f).zero,
     test: (f) => {
       const { zero: hits, minAbs } = slopeSurvey(f);
       return hits || minAbs < SLOPE_FLOOR;
@@ -170,10 +173,9 @@ export function checkClaim(
   claim: Claim,
   object: ClaimObject,
 ): { broken: boolean; assumptions: boolean[]; conclusion: boolean } {
-  const run = (id: string) =>
-    (findCondition(claim.kind, id) as unknown as Condition<ClaimObject>).test(object);
-  const assumptions = claim.assume.map(run);
-  const conclusion = run(claim.then);
+  const find = (id: string) => findCondition(claim.kind, id) as unknown as Condition<ClaimObject>;
+  const assumptions = claim.assume.map((id) => (find(id).assumed ?? find(id).test)(object));
+  const conclusion = find(claim.then).test(object);
   return { broken: assumptions.every(Boolean) && !conclusion, assumptions, conclusion };
 }
 
