@@ -13,7 +13,8 @@ import {
 import { overlays } from "./overlays";
 import { type Route, hashFor, parseHash } from "./route";
 import { ClaimScreen } from "./ClaimScreen";
-import { loadDone, markDone, saveDone } from "./progress";
+import { clearProgress, loadDone, loadScores, markDone, saveDone, saveScores } from "./progress";
+import { recordScore, scoreFor } from "./score";
 
 // The matrix and series screens are loaded only when a level needs them.
 const MatrixEditor = lazy(() => import("./MatrixEditor").then((m) => ({ default: m.MatrixEditor })));
@@ -31,7 +32,8 @@ function Loading() {
 type Nav = {
   focusOnMount: boolean;
   onMenu: () => void;
-  onRepaired: () => void;
+  /** Called once per repair, with the number of wrong picks before the right one. */
+  onRepaired: (wrongPicks: number) => void;
   onNext?: () => void;
 };
 
@@ -183,6 +185,7 @@ export function App() {
   /** The open level, or null for the level list. */
   const [id, setIdRaw] = useState<Route>(idFromHash);
   const [done, setDone] = useState(loadDone);
+  const [scores, setScores] = useState(loadScores);
   /** True once the player has moved between screens, so focus should follow. */
   const [moved, setMoved] = useState(false);
 
@@ -209,7 +212,8 @@ export function App() {
 
   const resetProgress = () => {
     setDone([]);
-    saveDone([]);
+    setScores({});
+    clearProgress();
   };
 
   if (id === null) {
@@ -230,10 +234,13 @@ export function App() {
   const nav: Nav = {
     focusOnMount: moved,
     onMenu: () => setId(null),
-    onRepaired: () => {
+    onRepaired: (wrongPicks) => {
       const d = markDone(done, level.id);
       setDone(d);
       saveDone(d);
+      const s = recordScore(scores, level.id, scoreFor(wrongPicks));
+      setScores(s);
+      saveScores(s);
     },
     onNext: next ? () => setId(next.id) : undefined,
   };

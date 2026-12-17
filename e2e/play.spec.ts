@@ -187,7 +187,10 @@ test("the Back and Forward buttons follow the level list and the levels", async 
 
 test("Reset progress asks first, and Keep my progress changes nothing", async ({ page }) => {
   await page.goto("/#levels");
-  await page.evaluate(() => localStorage.setItem("breakpoint.progress", "[1,2]"));
+  await page.evaluate(() => {
+    localStorage.setItem("breakpoint.progress", "[1,2]");
+    localStorage.setItem("breakpoint.scores", JSON.stringify({ 1: 100, 2: 75 }));
+  });
   await page.reload();
   await expect(page.locator(".tag.done")).toHaveCount(2);
 
@@ -199,6 +202,7 @@ test("Reset progress asks first, and Keep my progress changes nothing", async ({
   await page.getByRole("button", { name: "Reset progress" }).click();
   await page.getByRole("button", { name: "Yes, reset" }).click();
   await expect(page.locator(".tag.done")).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("breakpoint.scores") ?? "null"))).toEqual({});
   await expect(page.getByRole("button", { name: "Reset progress" })).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".tag.done")).toHaveCount(0);

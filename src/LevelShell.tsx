@@ -49,7 +49,7 @@ export function LevelShell(props: {
   result: LevelResult;
   onReset: () => void;
   onMenu: () => void;
-  onRepaired?: () => void;
+  onRepaired?: (wrongPicks: number) => void;
   /** Open the next level; absent on the last one. */
   onNext?: () => void;
   /** Move keyboard focus here when the screen opens (not on first load). */
@@ -114,9 +114,9 @@ export function LevelShell(props: {
             key={round}
             repair={level.repair}
             onNext={onNext}
-            onRepaired={() => {
+            onRepaired={(wrongPicks) => {
               setRepaired(true);
-              onRepaired?.();
+              onRepaired?.(wrongPicks);
             }}
           />
         )}

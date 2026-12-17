@@ -6,7 +6,8 @@ import { shuffled } from "./repair";
 /** "Repair the theorem": pick the missing condition from three options. */
 export function RepairPanel(props: {
   repair: Repair;
-  onRepaired: () => void;
+  /** Called with the number of wrong picks before the right one. */
+  onRepaired: (wrongPicks: number) => void;
   onNext?: () => void;
 }) {
   const { repair, onRepaired, onNext } = props;
@@ -27,7 +28,7 @@ export function RepairPanel(props: {
     if (wrong.includes(i)) return;
     if (i === 0) {
       setDone(true);
-      onRepaired();
+      onRepaired(wrong.length);
     } else {
       setWrong((w) => (w.includes(i) ? w : [...w, i]));
     }
