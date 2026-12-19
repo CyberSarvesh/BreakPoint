@@ -1,5 +1,7 @@
 # BREAKPOINT
 
+**Play it: https://break-point-jet.vercel.app/**
+
 A web game where you beat false theorems by building the object that breaks
 them. Made for Ryze Hacks 2026 (Undergraduate division).
 
